@@ -1,221 +1,908 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Le Creazioni di Sabrina</title>
-  <meta name="description" content="Una vetrina dei lavori all'uncinetto di Sabrina.">
-  <link rel="icon" href="images/LeCreazionidiSabrina.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<title>Le mie creazioni all’uncinetto</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="images/LeCreazionidiSabrina.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<style>
+/* ===== COLORI E CARATTERI ===== */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#FFF8F3;--card:#FFFFFF;--ink:#5B3228;--mute:#7D5F57;--line:#F0D9D1;--acc:#B85C6B;--acc2:#FBEAE4;--gold:#E0AC73;
+  --c1:#EDCAC5;--c2:#D9C8EA;--c3:#CFD3B4;--c4:#F3D9A8;   /* rosa, lilla, verde salvia, oro chiaro: i colori del logo */
+  --display:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;--sans:'Newsreader',Georgia,serif;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;position:relative;overflow-x:hidden;background:var(--bg);color:var(--ink);font:19px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.02;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn,label,.toast,.ct small{font-family:var(--display)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+::selection{background:var(--c1)}
+
+/* ===== STRUTTURA DELLA PAGINA ===== */
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+header{display:grid;justify-items:center;gap:clamp(18px,3vw,32px);text-align:center;padding:clamp(28px,5vw,64px) 0 clamp(24px,4vw,48px)}
+.logo{display:block;width:min(80vw,380px);height:auto;margin:0 auto;filter:drop-shadow(0 18px 28px rgba(130,70,80,.2))}
+@media(min-width:900px){.logo{width:clamp(340px,32vw,480px)}}
+.solo-lettori{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* il titolo resta nel codice per i lettori di schermo e per Google, ma non si vede */
+h1{font-size:clamp(34px,5.4vw,84px);text-wrap:balance}
+#about{max-width:56ch;margin:0 auto}
+.about{margin:0 0 18px;font-size:clamp(18px,2vw,22px);line-height:1.55;white-space:pre-wrap}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin:clamp(36px,7vw,80px) 0 22px;padding-top:22px;border-top:2px solid var(--gold)}
+.bar h2,#contact h2{font-size:clamp(32px,5vw,60px)}
+
+/* ===== PULSANTI ===== */
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:11px 22px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--acc);border-color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{background:transparent;color:#C2303F;border-color:currentColor}
+.btn.danger:hover{background:#C2303F;border-color:#C2303F;color:#fff}
+.btn:disabled{opacity:.45;pointer-events:none}
+a.btn{text-decoration:none;display:inline-block}
+.edit-only{display:none}.mgr .edit-only{display:inline-block}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ===== QUADROTTI DELLE CATEGORIE ===== */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding-bottom:clamp(24px,5vw,56px)}
+@media(min-width:700px){.cats{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}}
+.ct{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer;border-radius:clamp(20px,3vw,32px);background:var(--c1) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,3vw,28px);isolation:isolate}
+.ct::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(60,28,22,.78),rgba(60,28,22,0) 58%)}
+.ct>*{position:relative}
+.ct h3{font-size:clamp(24px,3.4vw,38px)}
+.ct p{margin:8px 0 0;font-size:15px;line-height:1.4;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ct small{display:inline-block;align-self:flex-start;margin-top:10px;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:600}
+.ct.no{color:var(--ink)}
+.ct.no::before{display:none}
+.ct.no small{background:rgba(91,50,40,.1)}
+.ct.no:nth-child(4n+1){background:var(--c1)}
+.ct.no:nth-child(4n+2){background:var(--c2)}
+.ct.no:nth-child(4n+3){background:var(--c3)}
+.ct.no:nth-child(4n+4){background:var(--c4)}
+/* le categorie in homepage (le due collezioni) sono più grandi di quelle dentro le finestre */
+#cats{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+@media(min-width:700px){#cats{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}}
+#cats .ct{padding:clamp(22px,4vw,40px)}
+#cats .ct h3{font-size:clamp(32px,5vw,62px)}
+#cats .ct p{font-size:clamp(16px,1.8vw,20px);-webkit-line-clamp:4}
+
+/* ===== CONTATTI ===== */
+#contact{margin-top:clamp(8px,2vw,24px);padding:22px 0 clamp(40px,7vw,80px);border-top:2px solid var(--gold)}
+#contact .note{margin:12px 0 0;max-width:50ch}
+
+/* ===== FINESTRE (categoria, modifica, accesso) ===== */
+dialog{border:0;border-radius:28px;padding:0;background:var(--bg);color:var(--ink);width:min(760px,94vw);max-height:92vh;box-shadow:0 40px 100px rgba(91,50,40,.3)}
+dialog::backdrop{background:rgba(60,30,25,.55);backdrop-filter:blur(6px)}
+.dl{padding:clamp(20px,4vw,36px);overflow:auto;max-height:92vh}
+.dl h2{font-size:clamp(30px,5vw,50px);margin-right:56px}
+.x{float:right;border:0;background:var(--ink);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:15px}
+.x:hover{background:var(--acc)}
+.main{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:var(--acc2);margin:18px 0 14px}
+
+/* ===== CAMPI DI INSERIMENTO ===== */
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
+.f{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card);font-size:16px}
+.f:focus{border-color:var(--ink);outline:none}
+.ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0}
+.p{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}
+.p img{width:100%;height:100%;object-fit:cover}
+.p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}
+.note{color:var(--mute);font-size:15px}
+
+/* ===== MESSAGGI E PIÈ DI PAGINA ===== */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;z-index:99;display:none;font-weight:500;font-size:15px}
+footer{border-top:1px solid var(--line);padding:26px 0 56px;color:var(--mute);font-size:15px}
+
+/* ===== LUCCHETTO ===== */
+.lock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,248,243,.85);backdrop-filter:blur(10px);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:5}
+.lock:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ===== SFONDO: il disegno di gomitolo e ferri, ripetuto (immagine incorporata, non toccare) ===== */
+.wmwrap{position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--ink);opacity:.17;
+-webkit-mask-image: url("images/filigrana.png");
+mask-image: url("images/filigrana.png");
+@media(max-width:699px){.wmwrap{-webkit-mask-size:380px 380px;mask-size:380px 380px}}
+
+/* ===== LUCCHETTO ===== */
+.lock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:5;opacity:.8}
+.lock:hover{opacity:1;background:var(--acc2)}
+</style>
 </head>
+
 <body>
 
-  <header class="topbar">
-    <a class="brand" href="#" id="brandLink" aria-label="Torna alla home">
-      <img id="logoImg" src="./images/LeCreazionidiSabrina.png"
-     alt="Le Creazioni di Sabrina" width="60" height="60">
-    </a>
-    <button class="lock-btn" id="lockBtn" type="button" aria-label="Area riservata">
-      <svg class="icon-locked" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      <svg class="icon-unlocked" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>
-    </button>
+<!-- Sfondo con il disegno (si vede dietro a tutto) -->
+<div class="wmwrap" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <!-- TITOLO E DESCRIZIONE -->
+  <header>
+    <!-- Logo (immagine incorporata nel file) -->
+    <img class="logo" src="images/LeCreazionidiSabrina.png" width="960" height="960" alt="Le Creazioni di Sabrina">
+
+    <div class="hero-testo">
+      <h1 id="tTitolo" class="solo-lettori">Le mie creazioni all’uncinetto</h1>
+      <div id="about"></div> <!-- la descrizione viene inserita qui dallo script -->
+      <button class="btn ghost edit-only" id="txtBtn" style="margin-top:12px">✎ Modifica i testi della pagina</button>
+    </div>
   </header>
 
-  <!-- ============ VISTA PUBBLICA ============ -->
-  <main id="viewGallery" class="view">
-    <section class="hero">
-      <h1 id="heroTitle">Le Creazioni di Sabrina</h1>
-      <svg class="thread" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 22 C 60 2, 100 38, 160 20 S 260 4, 320 22 S 440 38, 500 18 S 580 8, 600 20" />
-      </svg>
-      <p id="heroTagline" class="tagline"></p>
-      <p id="heroIntro" class="intro"></p>
-    </section>
-
-    <nav id="breadcrumb" class="breadcrumb" aria-label="Percorso"></nav>
-    <p id="sectionDesc" class="section-desc"></p>
-
-    <div id="tiles" class="tiles"></div>
-    <div id="photoGrid" class="photo-grid"></div>
-    <p id="emptyMsg" class="empty" hidden></p>
-  </main>
-
-  <!-- ============ LOGIN ============ -->
-  <main id="viewLogin" class="view" hidden>
-    <form id="loginForm" class="panel narrow" autocomplete="on">
-      <h2>Area riservata</h2>
-      <p class="muted">Accesso solo per Sabrina.</p>
-      <label>Email
-        <input type="email" id="loginEmail" autocomplete="username" required>
-      </label>
-      <label>Password
-        <input type="password" id="loginPass" autocomplete="current-password" required>
-      </label>
-      <p id="loginError" class="error" role="alert" hidden></p>
-      <div class="row">
-        <button type="submit" class="btn primary">Accedi</button>
-        <button type="button" class="btn ghost" data-go="gallery">Torna al sito</button>
-      </div>
-    </form>
-  </main>
-
-  <!-- ============ AMMINISTRATORE ============ -->
-  <main id="viewAdmin" class="view" hidden>
-    <div class="admin-head">
-      <h2>Gestione del sito</h2>
-      <div class="row">
-        <button type="button" class="btn ghost" data-go="gallery">Vedi il sito</button>
-        <button type="button" class="btn ghost" id="logoutBtn">Esci</button>
-      </div>
+  <!-- CATEGORIE: i quadrotti vengono inseriti qui dallo script -->
+  <section id="catsec" hidden>
+    <div class="bar">
+      <h2 id="tCat">Categorie</h2>
+      <button class="btn edit-only" id="catBtn">+ Nuova categoria</button>
     </div>
+    <div class="cats" id="cats"></div>
+  </section>
 
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" class="tab active" data-tab="photos">Foto</button>
-      <button type="button" role="tab" class="tab" data-tab="sections">Sezioni</button>
-      <button type="button" role="tab" class="tab" data-tab="texts">Testi</button>
+  <!-- CONTATTI: i pulsanti Facebook e Instagram vengono inseriti qui dallo script -->
+  <section id="contact" hidden>
+    <h2 id="tContatti">Contatti</h2>
+    <p class="note" id="tNota">Seguimi sui social per vedere le novità e scrivermi.</p>
+    <div id="cLinks" class="acts"></div>
+    <div id="cEd"></div>
+  </section>
+
+  <footer id="foot"><span id="tPie">Showroom non commerciale: i lavori non sono in vendita.</span></footer>
+</div>
+
+<!-- Lucchetto in basso a destra: apre l'accesso riservato -->
+<button class="lock" id="lockBtn" aria-label="Area riservata"></button>
+
+<!-- FINESTRE -->
+<dialog id="dView"><div class="dl" id="vBody"></div></dialog>   <!-- scheda di una categoria -->
+<dialog id="dCat"><div class="dl" id="cBody"></div></dialog>    <!-- crea o modifica una categoria -->
+<dialog id="dTesti"><div class="dl" id="tBody"></div></dialog>  <!-- modifica i testi fissi della pagina -->
+<dialog id="dLock">                                              <!-- accesso con email e password -->
+  <div class="dl">
+    <button class="x" id="lkX" aria-label="Chiudi">✕</button>
+    <h2>Area riservata</h2>
+    <p class="note">Accedi con il tuo account per modificare il sito.</p>
+    <label>Email</label>
+    <input class="f" type="email" id="lkU" autocomplete="username" autocapitalize="none">
+    <label>Password</label>
+    <input class="f" type="password" id="lkA" autocomplete="current-password">
+    <p class="note" id="lkM"></p>
+    <div class="acts"><button class="btn" id="lkOk">Entra</button></div>
+  </div>
+</dialog>
+
+<!-- Selettori di file nascosti (galleria e fotocamera) usati dalla finestra di modifica categoria -->
+<input type="file" id="fCatG" accept="image/*" hidden>
+<input type="file" id="fCatC" accept="image/*" capture="environment" hidden>
+
+<!-- Piccolo messaggio che compare in basso (es. "Categoria salvata") -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     SCRIPT A: ponte verso Firebase
+     Lo script principale parte subito, ma il collegamento a Firebase
+     arriva un attimo dopo: questo ponte lo fa aspettare.
+     ============================================================ -->
+<script>
+window.__blobs = {};   // immagini caricate: codice dell'immagine -> dati dell'immagine
+
+(function () {
+  let consegna;
+  const attesa = new Promise(ok => consegna = ok);
+  window.__fbResolve = consegna;                       // lo chiama lo Script C quando è pronto
+  window.claude = { use: nome => attesa.then(api => api.use(nome)) };
+  setTimeout(() => consegna({ use: async () => null }), 15000);   // se dopo 15 secondi non è arrivato, il sito resta vuoto
+})();
+</script>
+
+
+<!-- ============================================================
+     SCRIPT B: funzionamento del sito
+     ============================================================ -->
+<script>
+
+/* ---------- 1. STRUMENTI ---------- */
+
+const $ = selettore => document.querySelector(selettore);
+
+// Rende sicuro un testo prima di inserirlo nella pagina
+function esc(testo) {
+  return String(testo ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Un codice immagine valido è fatto da 32 caratteri esadecimali
+const idImmagineValido = id => /^[0-9a-f]{32}$/.test(id || '');
+const urlImmagine = id => window.__blobs[id] || '';
+
+// Messaggio breve in basso
+function avviso(testo) {
+  const t = $('#toast');
+  t.textContent = testo;
+  t.style.display = 'block';
+  clearTimeout(avviso.timer);
+  avviso.timer = setTimeout(() => t.style.display = 'none', 2800);
+}
+
+// Riduce una foto (max 1600 px) e la converte in JPEG, per tenerla leggera
+function ridimensiona(file, max = 1600) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scala = Math.min(1, max / Math.max(img.width, img.height));
+      const tela = document.createElement('canvas');
+      tela.width = Math.round(img.width * scala);
+      tela.height = Math.round(img.height * scala);
+      tela.getContext('2d').drawImage(img, 0, 0, tela.width, tela.height);
+      URL.revokeObjectURL(url);
+      tela.toBlob(b => b ? ok(b) : ko(new Error('conversione non riuscita')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => ko(new Error('immagine non valida'));
+    img.src = url;
+  });
+}
+
+
+/* ---------- 2. STATO: i dati che la pagina tiene in memoria ---------- */
+
+const stato = {
+  admin: false,                       // true solo se sei entrata con il lucchetto
+  db: null,                           // il database (arriva da Firebase)
+  assets: null,                       // il caricamento immagini (solo per te)
+  descrizione: '',                    // testo sotto il titolo
+  modificaDescrizione: false,         // sto scrivendo la descrizione?
+  testi: {},                          // testi fissi della pagina modificati da te
+  categorie: [],                      // tutte le categorie
+  catInModifica: null,                // la categoria che sto creando o modificando
+  social: { fb: '', ig: '' },         // link Facebook e Instagram
+  modificaSocial: false               // sto scrivendo i contatti?
+};
+
+// Ridisegna tutto quello che si vede nella pagina
+function aggiornaTutto() {
+  mostraTesti();
+  mostraDescrizione();
+  mostraCategorie();
+  mostraContatti();
+}
+
+
+/* ---------- 3. DESCRIZIONE ---------- */
+
+function mostraDescrizione() {
+  const box = $('#about');
+  // Se sto scrivendo, non ricostruisco il campo: perderei quello che ho digitato
+  if (stato.modificaDescrizione && stato.admin && $('#aT')) return;
+
+  if (stato.modificaDescrizione && stato.admin) {
+    box.innerHTML = `
+      <textarea class="f" id="aT" rows="4" placeholder="Racconta chi sei e cosa crei…">${esc(stato.descrizione)}</textarea>
+      <div class="acts">
+        <button class="btn" id="aS">Salva</button>
+        <button class="btn ghost" id="aX">Annulla</button>
+      </div>
+      <p class="note" id="aM"></p>`;
+    $('#aS').onclick = salvaDescrizione;
+    $('#aX').onclick = () => { stato.modificaDescrizione = false; mostraDescrizione(); };
+    return;
+  }
+
+  box.innerHTML =
+    (stato.descrizione ? `<p class="about">${esc(stato.descrizione)}</p>` : '') +
+    (stato.admin ? `<button class="btn ghost" id="aE">${stato.descrizione ? 'Modifica descrizione' : '+ Aggiungi una descrizione'}</button>` : '');
+  if (stato.admin) $('#aE').onclick = () => { stato.modificaDescrizione = true; mostraDescrizione(); };
+}
+
+async function salvaDescrizione() {
+  try {
+    await stato.db.doc('site/info').set({ text: $('#aT').value.trim() });
+    stato.modificaDescrizione = false;
+    mostraDescrizione();
+    avviso('Descrizione salvata');
+  } catch (e) {
+    $('#aM').textContent = 'Errore: ' + (e.message || e.code);
+  }
+}
+
+
+/* ---------- 4. CATEGORIE ---------- */
+/* Ogni categoria ha: id, name (nome), text (testo), img (immagine), parent (la maxi categoria che la contiene) */
+
+// Categorie principali: quelle senza "parent" (o con un parent che non esiste più)
+const categoriePrincipali = () =>
+  stato.categorie.filter(c => !c.parent || !stato.categorie.some(p => p.id === c.parent));
+
+// Sottocategorie di una maxi categoria
+const sottocategorie = id => stato.categorie.filter(c => c.parent === id);
+
+// Il quadrotto di una categoria (immagine di sfondo, nome, testo)
+function htmlQuadrotto(c) {
+  const n = sottocategorie(c.id).length;
+  const conImmagine = idImmagineValido(c.img);
+  return `
+    <div class="ct ${conImmagine ? '' : 'no'}" data-id="${esc(c.id)}"
+         ${conImmagine ? `style="background-image:url('${urlImmagine(c.img)}')"` : ''}>
+      <h3>${esc(c.name)}</h3>
+      ${n ? `<small>${n} ${n > 1 ? 'sottocategorie' : 'sottocategoria'}</small>` : ''}
+      ${c.text ? `<p>${esc(c.text)}</p>` : ''}
+    </div>`;
+}
+
+// La griglia di quadrotti in homepage
+function mostraCategorie() {
+  $('#catsec').hidden = !stato.admin && !stato.categorie.length;
+  const griglia = $('#cats');
+
+  if (!stato.categorie.length) {
+    griglia.innerHTML = stato.admin
+      ? '<p class="note" style="grid-column:1/-1">Crea la tua prima categoria con il pulsante in alto.</p>' : '';
+    return;
+  }
+  griglia.innerHTML = categoriePrincipali().map(htmlQuadrotto).join('');
+  griglia.querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
+}
+
+// La finestra con la scheda di una categoria (immagine, testo, sottocategorie)
+function apriCategoria(id) {
+  const cat = stato.categorie.find(c => c.id === id);
+  if (!cat) return;
+  const padre = stato.categorie.find(c => c.id === cat.parent);
+  const figli = sottocategorie(id);
+  const puoAggiungere = stato.admin && !padre;   // si aggiungono sottocategorie solo dentro le maxi categorie
+
+  $('#vBody').innerHTML = `
+    <button class="x" id="vx">✕</button>
+    ${padre ? '<button class="btn ghost" id="cBk">← Indietro</button>' : ''}
+    <h2 style="margin-top:8px">${esc(cat.name)}</h2>
+    ${idImmagineValido(cat.img) ? `<img class="main" style="aspect-ratio:auto;max-height:65vh;object-fit:contain" src="${urlImmagine(cat.img)}" alt="${esc(cat.name)}">` : ''}
+    ${cat.text ? `<p style="white-space:pre-wrap">${esc(cat.text)}</p>` : ''}
+    ${figli.length || puoAggiungere ? '<h3 style="margin:18px 0 10px">' + esc(testo('sottocategorie')) + '</h3>' : ''}
+    ${puoAggiungere ? `
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input class="f" id="qSub" placeholder="Scrivi il nome e premi Aggiungi (es. Borse)">
+        <button class="btn" id="qAdd">Aggiungi</button>
+      </div>` : ''}
+    ${figli.length ? `<div class="cats" style="padding-bottom:0">${figli.map(htmlQuadrotto).join('')}</div>` : ''}
+    ${stato.admin ? '<div class="acts"><button class="btn ghost" id="cEdit">Modifica categoria</button></div>' : ''}`;
+
+  $('#vx').onclick = () => $('#dView').close();
+  if (padre) $('#cBk').onclick = () => apriCategoria(padre.id);
+  $('#vBody').querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
+
+  if (stato.admin) {
+    $('#cEdit').onclick = () => { $('#dView').close(); apriEditorCategoria(cat); };
+    if (puoAggiungere) {
+      const aggiungi = async () => {
+        const nome = $('#qSub').value.trim();
+        if (!nome) return;
+        $('#qAdd').disabled = true;
+        const nuovoId = 'c' + Date.now().toString(36);
+        const dati = { name: nome, text: '', img: '', parent: id, created: Date.now() };
+        try {
+          await stato.db.doc('cats/' + nuovoId).set(dati);
+          if (!stato.categorie.some(c => c.id === nuovoId)) stato.categorie.push({ id: nuovoId, ...dati });
+          avviso('Sottocategoria aggiunta');
+          apriCategoria(id);   // riapre la scheda per mostrare la nuova sottocategoria
+        } catch (e) {
+          avviso('Errore: ' + (e.message || e.code));
+          $('#qAdd').disabled = false;
+        }
+      };
+      $('#qAdd').onclick = aggiungi;
+      $('#qSub').onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
+    }
+  }
+  if (!$('#dView').open) $('#dView').showModal();
+}
+
+// Apre la finestra per creare (cat vuoto) o modificare una categoria
+function apriEditorCategoria(cat, idPadre) {
+  stato.catInModifica = cat
+    ? { ...cat }
+    : { id: 'c' + Date.now().toString(36), name: '', text: '', img: '', parent: idPadre || '', created: Date.now(), nuova: true };
+  disegnaEditorCategoria();
+  $('#dCat').showModal();
+}
+
+// Il menu "Dentro la maxi categoria"
+function menuMaxiCategoria(e) {
+  if (!e.nuova && sottocategorie(e.id).length)
+    return '<p class="note">Questa è una maxi categoria: contiene delle sottocategorie, quindi non può stare dentro un’altra.</p>';
+  const opzioni = categoriePrincipali().filter(c => c.id !== e.id);
+  return `
+    <label>Dentro la maxi categoria</label>
+    <select class="f" id="cPar">
+      <option value="">— nessuna (categoria principale) —</option>
+      ${opzioni.map(c => `<option value="${esc(c.id)}" ${c.id === e.parent ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+    </select>`;
+}
+
+// Il modulo di modifica della categoria
+function disegnaEditorCategoria() {
+  const e = stato.catInModifica;
+  $('#cBody').innerHTML = `
+    <button class="x" id="cx">✕</button>
+    <h2>${e.nuova ? 'Nuova categoria' : 'Modifica categoria'}</h2>
+    <label>Nome</label>
+    <input class="f" id="cNm" value="${esc(e.name)}" placeholder="es. Amigurumi">
+    ${menuMaxiCategoria(e)}
+    <label>Testo</label>
+    <textarea class="f" id="cTx" rows="4" placeholder="Descrivi questa sezione…">${esc(e.text)}</textarea>
+    <label>Immagine</label>
+    ${idImmagineValido(e.img) ? `
+      <div class="ps" style="grid-template-columns:140px">
+        <div class="p"><img src="${urlImmagine(e.img)}" alt=""><b id="cRm">✕</b></div>
+      </div>` : ''}
+    <div class="acts">
+      <button class="btn ghost" id="cGal">🖼 Dalla galleria</button>
+      <button class="btn ghost" id="cCam">📷 Scatta una foto</button>
     </div>
+    <p class="note" id="cM"></p>
+    <div class="acts">
+      <button class="btn" id="cSave">Salva</button>
+      ${e.nuova ? '' : '<button class="btn danger" id="cDel">Elimina</button>'}
+    </div>`;
 
-    <!-- Tab foto -->
-    <section id="tabPhotos" class="tabpanel">
-      <div class="panel">
-        <h3>Aggiungi foto</h3>
-        <div class="form-grid">
-          <label>Sezione
-            <select id="uploadSection"></select>
-          </label>
-          <label>Titolo (facoltativo)
-            <input type="text" id="uploadTitle" placeholder="Se vuoto uso il nome del file">
-          </label>
+  // Copia nel "e" quello che è scritto nei campi (prima di ridisegnare o salvare)
+  const leggiCampi = () => {
+    e.name = $('#cNm').value;
+    e.text = $('#cTx').value;
+    if ($('#cPar')) e.parent = $('#cPar').value;
+  };
+
+  $('#cx').onclick = () => $('#dCat').close();
+  $('#cGal').onclick = () => { leggiCampi(); $('#fCatG').click(); };
+  $('#cCam').onclick = () => { leggiCampi(); $('#fCatC').click(); };
+  if ($('#cRm')) $('#cRm').onclick = () => { leggiCampi(); e.img = ''; disegnaEditorCategoria(); };
+
+  $('#cSave').onclick = async () => {
+    leggiCampi();
+    if (!e.name.trim()) { $('#cM').textContent = 'Inserisci un nome.'; return; }
+    const { nuova, id, ...dati } = e;      // "nuova" e "id" non vanno salvati dentro il documento
+    dati.name = dati.name.trim();
+    $('#cSave').disabled = true;
+    try {
+      await stato.db.doc('cats/' + id).set(dati);
+      $('#dCat').close();
+      avviso('Categoria salvata');
+    } catch (err) {
+      $('#cM').textContent = 'Errore: ' + (err.message || err.code);
+      $('#cSave').disabled = false;
+    }
+  };
+
+  if (!e.nuova) $('#cDel').onclick = async () => {
+    // il primo clic chiede conferma, il secondo elimina
+    if (!$('#cDel').dataset.conferma) {
+      $('#cDel').dataset.conferma = '1';
+      $('#cDel').textContent = 'Conferma eliminazione';
+      return;
+    }
+    try {
+      await stato.db.doc('cats/' + e.id).delete();
+      $('#dCat').close();
+      avviso('Categoria eliminata');
+    } catch (err) {
+      $('#cM').textContent = 'Errore: ' + (err.message || err.code);
+    }
+  };
+}
+
+// Carica l'immagine scelta (da galleria o fotocamera) e la collega alla categoria
+async function caricaImmagineCategoria(files) {
+  const file = files[0];
+  if (!file || !stato.assets || !stato.catInModifica) return;
+  $('#cM').textContent = 'Carico l’immagine…';
+  try {
+    const risultato = await stato.assets.upload(await ridimensiona(file, 1600));
+    const e = stato.catInModifica;
+    e.name = $('#cNm').value;
+    e.text = $('#cTx').value;
+    if ($('#cPar')) e.parent = $('#cPar').value;
+    e.img = risultato.id;
+    disegnaEditorCategoria();
+  } catch (err) {
+    $('#cM').textContent = 'Immagine non caricata: ' + (err.message || err.code || err);
+  }
+}
+$('#fCatG').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
+$('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
+$('#catBtn').onclick = () => apriEditorCategoria(null);
+
+
+/* ---------- 5. CONTATTI (Facebook e Instagram) ---------- */
+
+// Accetta un link completo oppure solo il nome utente (es. @sabrina) e controlla che sia del sito giusto
+function sistemaLink(valore, sito) {
+  let v = (valore || '').trim();
+  if (!v) return '';
+  if (/^@?[\w.\-]+$/.test(v) && !v.includes('.com')) v = 'https://www.' + sito + '/' + v.replace(/^@/, '');
+  v = v.replace(/^http:\/\//i, 'https://');
+  if (!/^https:\/\//i.test(v)) v = 'https://' + v;
+  try {
+    const host = new URL(v).hostname.replace(/^www\.|^m\./, '');
+    return (host === sito || host.endsWith('.' + sito)) ? v : '';
+  } catch (e) { return ''; }
+}
+
+function mostraContatti() {
+  const haLink = stato.social.fb || stato.social.ig;
+  $('#contact').hidden = !stato.admin && !haLink;
+  if (stato.modificaSocial && stato.admin && $('#sF')) return;   // non ricostruire il modulo mentre scrivo
+
+  const bottone = (link, nome) =>
+    link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram');
+
+  const zona = $('#cEd');
+  if (stato.modificaSocial && stato.admin) {
+    zona.innerHTML = `
+      <div style="max-width:460px">
+        <label>Profilo Facebook</label>
+        <input class="f" id="sF" value="${esc(stato.social.fb)}" placeholder="https://www.facebook.com/il.tuo.profilo">
+        <label>Profilo Instagram</label>
+        <input class="f" id="sI" value="${esc(stato.social.ig)}" placeholder="https://www.instagram.com/il_tuo_profilo oppure @il_tuo_profilo">
+        <div class="acts">
+          <button class="btn" id="sS">Salva</button>
+          <button class="btn ghost" id="sX">Annulla</button>
         </div>
-        <div class="row">
-          <label class="btn primary file-btn">Scegli dalla galleria
-            <input type="file" id="fileGallery" accept="image/*" multiple hidden>
-          </label>
-          <label class="btn ghost file-btn">Scatta con la fotocamera
-            <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
-          </label>
-        </div>
-        <p class="muted small">Le foto vengono ridimensionate e viene applicata la filigrana automaticamente.</p>
-        <p id="uploadStatus" class="status" role="status"></p>
-      </div>
+        <p class="note" id="sM"></p>
+      </div>`;
+    $('#sS').onclick = salvaContatti;
+    $('#sX').onclick = () => { stato.modificaSocial = false; mostraContatti(); };
+    return;
+  }
+  zona.innerHTML = stato.admin
+    ? `<button class="btn ghost" id="sE">${haLink ? 'Modifica contatti' : '+ Aggiungi i tuoi profili'}</button>` : '';
+  if (stato.admin) $('#sE').onclick = () => { stato.modificaSocial = true; mostraContatti(); };
+}
 
-      <div class="admin-filter">
-        <label>Mostra
-          <select id="filterSection"></select>
-        </label>
-        <span id="photoCount" class="muted small"></span>
-      </div>
-      <div id="adminPhotos" class="admin-photos"></div>
-    </section>
+async function salvaContatti() {
+  const scrittoFb = $('#sF').value.trim(), scrittoIg = $('#sI').value.trim();
+  const fb = sistemaLink(scrittoFb, 'facebook.com'), ig = sistemaLink(scrittoIg, 'instagram.com');
+  if ((scrittoFb && !fb) || (scrittoIg && !ig)) {
+    $('#sM').textContent = 'Controlla i link: devono essere di facebook.com e instagram.com.';
+    return;
+  }
+  try {
+    await stato.db.doc('site/contacts').set({ fb, ig });
+    stato.social = { fb, ig };
+    stato.modificaSocial = false;
+    mostraContatti();
+    avviso('Contatti salvati');
+  } catch (e) {
+    $('#sM').textContent = 'Errore: ' + (e.message || e.code);
+  }
+}
 
-    <!-- Tab sezioni -->
-    <section id="tabSections" class="tabpanel" hidden>
-      <div class="panel">
-        <h3>Nuova sezione</h3>
-        <form id="sectionForm" class="form-grid">
-          <label>Nome
-            <input type="text" id="secName" required maxlength="60">
-          </label>
-          <label>Dentro a
-            <select id="secParent"></select>
-          </label>
-          <label class="span2">Descrizione (facoltativa)
-            <textarea id="secDesc" rows="2" maxlength="300"></textarea>
-          </label>
-          <div class="span2 row">
-            <button type="submit" class="btn primary">Aggiungi sezione</button>
-            <button type="button" class="btn ghost" id="seedBtn" hidden>Crea le due collezioni iniziali</button>
-          </div>
-        </form>
-      </div>
-      <div id="adminSections" class="admin-sections"></div>
-    </section>
 
-    <!-- Tab testi -->
-    <section id="tabTexts" class="tabpanel" hidden>
-      <form id="textsForm" class="panel">
-        <h3>Testi del sito</h3>
-        <label>Titolo
-          <input type="text" id="txtTitle" maxlength="80">
-        </label>
-        <label>Frase sotto il titolo
-          <input type="text" id="txtTagline" maxlength="140">
-        </label>
-        <label>Presentazione
-          <textarea id="txtIntro" rows="4" maxlength="600"></textarea>
-        </label>
-        <label>Testo in fondo alla pagina
-          <input type="text" id="txtFooter" maxlength="140">
-        </label>
-        <div class="row">
-          <button type="submit" class="btn primary">Salva i testi</button>
-        </div>
-      </form>
-    </section>
-  </main>
+/* ---------- 6. TESTI FISSI DELLA PAGINA ---------- */
+/* Titoli e frasi che non fanno parte di descrizione, categorie o contatti.
+   Quelli originali sono in TESTI_BASE; se li cambi dalla pagina, la tua versione viene salvata nel database. */
 
-  <footer class="footer"><p id="footerText"></p></footer>
+const TESTI_BASE = {
+  titolo: 'Le mie creazioni all’uncinetto',
+  categorie: 'Categorie',
+  sottocategorie: 'Sottocategorie',
+  contatti: 'Contatti',
+  notaContatti: 'Seguimi sui social per vedere le novità e scrivermi.',
+  pie: 'Showroom non commerciale: i lavori non sono in vendita.'
+};
 
-  <!-- Visualizzatore foto -->
-  <dialog id="lightbox" class="lightbox">
-    <button type="button" class="lb-close" id="lbClose" aria-label="Chiudi">&times;</button>
-    <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Foto precedente">&#8249;</button>
-    <figure>
-      <img id="lbImg" alt="">
-      <figcaption>
-        <strong id="lbTitle"></strong>
-        <span id="lbDesc"></span>
-      </figcaption>
-    </figure>
-    <button type="button" class="lb-nav next" id="lbNext" aria-label="Foto successiva">&#8250;</button>
-  </dialog>
+// Campi della finestra di modifica: [chiave, etichetta, testo lungo?]
+const CAMPI_TESTI = [
+  ['titolo', 'Titolo principale', false],
+  ['categorie', 'Titolo della sezione categorie', false],
+  ['sottocategorie', 'Titolo delle sottocategorie (dentro le maxi categorie)', false],
+  ['contatti', 'Titolo della sezione contatti', false],
+  ['notaContatti', 'Frase sotto il titolo dei contatti', true],
+  ['pie', 'Testo in fondo alla pagina', true]
+];
 
-  <!-- Modifica foto -->
-  <dialog id="photoDialog" class="modal">
-    <form id="photoEditForm" method="dialog">
-      <h3>Modifica foto</h3>
-      <img id="peThumb" alt="" class="pe-thumb">
-      <label>Titolo
-        <input type="text" id="peTitle" maxlength="100">
-      </label>
-      <label>Descrizione
-        <textarea id="peDesc" rows="3" maxlength="500"></textarea>
-      </label>
-      <label>Sezione
-        <select id="peSection"></select>
-      </label>
-      <div class="row">
-        <button type="submit" class="btn primary">Salva modifiche</button>
-        <button type="button" class="btn ghost" data-close="photoDialog">Annulla</button>
-      </div>
-    </form>
-  </dialog>
+// Il testo da usare: il tuo, se l'hai scritto, altrimenti quello originale
+const testo = chiave => (stato.testi[chiave] || '').trim() || TESTI_BASE[chiave];
 
-  <!-- Modifica sezione -->
-  <dialog id="sectionDialog" class="modal">
-    <form id="sectionEditForm" method="dialog">
-      <h3>Modifica sezione</h3>
-      <label>Nome
-        <input type="text" id="seName" maxlength="60" required>
-      </label>
-      <label>Dentro a
-        <select id="seParent"></select>
-      </label>
-      <label>Descrizione
-        <textarea id="seDesc" rows="3" maxlength="300"></textarea>
-      </label>
-      <div class="row">
-        <button type="submit" class="btn primary">Salva modifiche</button>
-        <button type="button" class="btn ghost" data-close="sectionDialog">Annulla</button>
-      </div>
-    </form>
-  </dialog>
+function mostraTesti() {
+  const imposta = (selettore, chiave) => { const e = $(selettore); if (e) e.textContent = testo(chiave); };
+  imposta('#tTitolo', 'titolo');
+  imposta('#tCat', 'categorie');
+  imposta('#tContatti', 'contatti');
+  imposta('#tNota', 'notaContatti');
+  imposta('#tPie', 'pie');
+  document.title = testo('titolo');
+}
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+function apriEditorTesti() {
+  $('#tBody').innerHTML = `
+    <button class="x" id="tx">✕</button>
+    <h2>Testi della pagina</h2>
+    <p class="note">Qui cambi i titoli e le frasi fisse del sito. Se lasci un campo vuoto, torna il testo originale.</p>
+    ${CAMPI_TESTI.map(([chiave, etichetta, lungo]) => `
+      <label>${esc(etichetta)}</label>
+      ${lungo
+        ? `<textarea class="f" rows="2" data-k="${chiave}">${esc(testo(chiave))}</textarea>`
+        : `<input class="f" data-k="${chiave}" value="${esc(testo(chiave))}">`}`).join('')}
+    <p class="note" id="tM"></p>
+    <div class="acts"><button class="btn" id="tSave">Salva</button></div>`;
 
-  <script type="module" src="script.js"></script>
+  $('#tx').onclick = () => $('#dTesti').close();
+  $('#tSave').onclick = async () => {
+    const dati = {};
+    $('#tBody').querySelectorAll('[data-k]').forEach(campo => {
+      const v = campo.value.trim();
+      dati[campo.dataset.k] = (v === TESTI_BASE[campo.dataset.k]) ? '' : v;   // uguale all'originale = niente da salvare
+    });
+    $('#tSave').disabled = true;
+    try {
+      await stato.db.doc('site/texts').set(dati);
+      stato.testi = dati;
+      mostraTesti();
+      $('#dTesti').close();
+      avviso('Testi salvati');
+    } catch (e) {
+      $('#tM').textContent = 'Errore: ' + (e.message || e.code);
+      $('#tSave').disabled = false;
+    }
+  };
+  $('#dTesti').showModal();
+}
+$('#txtBtn').onclick = apriEditorTesti;
+
+
+/* ---------- 7. AVVIO ---------- */
+
+// Cliccando fuori da una finestra si chiude (tranne quella di modifica, per non perdere ciò che hai scritto)
+document.querySelectorAll('dialog').forEach(d =>
+  d.addEventListener('click', e => { if (e.target === d && d.id !== 'dCat' && d.id !== 'dTesti') d.close(); }));
+
+async function avvia() {
+  aggiornaTutto();
+  try {
+    const [db, assets, utente] = await Promise.all([claude.use('db'), claude.use('assets'), claude.use('user')]);
+    stato.db = db;
+    stato.assets = assets;
+    stato.admin = !!(utente && await utente.isOwner());
+    document.body.classList.toggle('mgr', stato.admin);   // mostra i pulsanti di modifica solo a te
+
+    if (!db) {
+      $('#foot').textContent = 'Contenuti non disponibili: controlla la configurazione di Firebase nel file.';
+      return;
+    }
+
+    // Da qui il sito si aggiorna da solo ogni volta che i dati cambiano nel database
+    db.collection('cats').orderBy('created', 'asc').onSnapshot(
+      s => { stato.categorie = s.docs.map(d => ({ id: d.id, ...d.data() })); aggiornaTutto(); },
+      () => avviso('Errore nel caricamento delle categorie'));
+
+    db.doc('site/info').onSnapshot(
+      d => { stato.descrizione = (d.exists && d.data().text) || ''; mostraDescrizione(); },
+      () => avviso('Errore nel caricamento della descrizione'));
+
+    db.doc('site/contacts').onSnapshot(
+      d => {
+        const x = (d.exists && d.data()) || {};
+        stato.social = { fb: sistemaLink(x.fb, 'facebook.com'), ig: sistemaLink(x.ig, 'instagram.com') };
+        mostraContatti();
+      },
+      () => avviso('Errore nel caricamento dei contatti'));
+
+    db.doc('site/texts').onSnapshot(
+      d => { stato.testi = (d.exists && d.data()) || {}; mostraTesti(); },
+      () => avviso('Errore nel caricamento dei testi'));
+
+    aggiornaTutto();
+  } catch (e) {
+    $('#foot').textContent = 'Contenuti non disponibili.';
+  }
+}
+avvia();
+</script>
+
+
+<!-- ============================================================
+     SCRIPT C: collegamento a Firebase
+     - database (Firestore): descrizione, categorie, contatti
+     - immagini: salvate nel database nella raccolta "blobs"
+     - accesso (Authentication): email e password, dal lucchetto
+     ============================================================ -->
+<script type="module">
+
+/* ---------- 1. DATI DEL TUO PROGETTO FIREBASE ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDdkrKwdjTan8NSJBMl1BQ2tivpEkVddp0",
+  authDomain: "le-creazioni-di-sabrina.firebaseapp.com",
+  projectId: "le-creazioni-di-sabrina",
+  storageBucket: "le-creazioni-di-sabrina.firebasestorage.app",
+  messagingSenderId: "891959771401",
+  appId: "1:891959771401:web:e8e9026fd4e29d4e9253d8"
+};
+
+// Facoltativo: l'UID del tuo utente (Firebase > Authentication > Utenti).
+// Se lo inserisci, i pulsanti di modifica compaiono solo per quell'utente.
+const UID_PROPRIETARIO = "";
+
+
+/* ---------- 2. STRUMENTI ---------- */
+
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';   // dove si scaricano le librerie Firebase
+const el = id => document.getElementById(id);
+
+// Se Firebase non è configurato o non parte, il sito resta in sola lettura vuota e il lucchetto sparisce
+function senzaCollegamento() {
+  window.__fbResolve({ use: async () => null });
+  el('lockBtn').style.display = 'none';
+}
+
+const codiceCasuale = () =>
+  [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+
+/* ---------- 3. DATABASE ---------- */
+/* Espone al sito (Script B) un database semplice: doc(...) e collection(...) */
+
+function creaDatabase(firestore, fdb) {
+  const istantanea = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
+
+  return {
+    // Un singolo documento, es. 'site/info'
+    doc(percorso) {
+      const rif = firestore.doc(fdb, ...percorso.split('/'));
+      return {
+        set: dati => firestore.setDoc(rif, dati),
+        update: dati => firestore.updateDoc(rif, dati),
+        delete: () => firestore.deleteDoc(rif),
+        onSnapshot: (quandoCambia, errore) => firestore.onSnapshot(rif, s => quandoCambia(istantanea(s)), errore)
+      };
+    },
+    // Una raccolta di documenti, es. 'cats'
+    collection(nome) {
+      let campo = null, verso = 'asc';
+      const q = {
+        orderBy(c, v) { campo = c; verso = v || 'asc'; return q; },
+        onSnapshot(quandoCambia, errore) {
+          const raccolta = firestore.collection(fdb, nome);
+          const richiesta = campo ? firestore.query(raccolta, firestore.orderBy(campo, verso)) : raccolta;
+          return firestore.onSnapshot(richiesta, s => quandoCambia({ docs: s.docs.map(istantanea) }), errore);
+        }
+      };
+      return q;
+    }
+  };
+}
+
+
+/* ---------- 4. IMMAGINI ---------- */
+/* Le immagini sono salvate come testo nella raccolta "blobs" (limite di 1 MB per documento) */
+
+// Tiene aggiornata la lista delle immagini e ridisegna la pagina quando ne arrivano di nuove
+function seguiImmagini(firestore, fdb) {
+  firestore.onSnapshot(firestore.collection(fdb, 'blobs'), s => {
+    s.docChanges().forEach(c => {
+      if (c.type === 'removed') delete window.__blobs[c.doc.id];
+      else window.__blobs[c.doc.id] = c.doc.data().data;
+    });
+    if (window.aggiornaTutto) window.aggiornaTutto();
+  }, () => {});
+}
+
+const leggiComeTesto = blob => new Promise((ok, ko) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result);
+  r.onerror = () => ko(new Error('lettura immagine non riuscita'));
+  r.readAsDataURL(blob);
+});
+
+// Se l'immagine è troppo pesante per un documento, la rimpicciolisce finché ci sta
+async function adattaAlLimite(blob) {
+  const LIMITE = 900000;
+  let dati = await leggiComeTesto(blob);
+  if (dati.length <= LIMITE) return dati;
+
+  const img = await new Promise((ok, ko) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => ko(new Error('immagine non valida'));
+    i.src = dati;
+  });
+  for (let scala = 0.8; scala > 0.2; scala *= 0.8) {
+    const tela = document.createElement('canvas');
+    tela.width = Math.round(img.width * scala);
+    tela.height = Math.round(img.height * scala);
+    tela.getContext('2d').drawImage(img, 0, 0, tela.width, tela.height);
+    dati = tela.toDataURL('image/jpeg', 0.75);
+    if (dati.length <= LIMITE) return dati;
+  }
+  throw new Error('immagine troppo grande');
+}
+
+function creaGestioneImmagini(firestore, fdb) {
+  return {
+    upload: async blob => {
+      const dati = await adattaAlLimite(blob);
+      const id = codiceCasuale();
+      await firestore.setDoc(firestore.doc(fdb, 'blobs', id), { data: dati });
+      window.__blobs[id] = dati;
+      return { id, url: dati };
+    }
+  };
+}
+
+
+/* ---------- 5. LUCCHETTO E ACCESSO ---------- */
+
+function preparaLucchetto(autenticazione, auth, admin) {
+  const lucchetto = el('lockBtn'), finestra = el('dLock');
+  const messaggio = testo => { el('lkM').textContent = testo; };
+
+  // Disegno del lucchetto: chiuso (non sei entrata) o aperto (sei entrata)
+  const icona = aperto => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="'
+    + (aperto ? 'M8 11V8a4 4 0 0 1 7.5-2' : 'M8 11V8a4 4 0 0 1 8 0v3') + '"/></svg>';
+  lucchetto.innerHTML = icona(admin);
+  lucchetto.title = admin ? 'Esci dalla modalità modifica' : 'Area riservata';
+
+  lucchetto.onclick = async () => {
+    if (admin) {                                   // già dentro: il lucchetto fa uscire
+      await autenticazione.signOut(auth);
+      location.reload();
+      return;
+    }
+    el('lkU').value = ''; el('lkA').value = ''; messaggio('');
+    finestra.showModal();
+    el('lkU').focus();
+  };
+  el('lkX').onclick = () => finestra.close();
+
+  const entra = async () => {
+    messaggio('Accesso in corso…');
+    try {
+      await autenticazione.signInWithEmailAndPassword(auth, el('lkU').value.trim(), el('lkA').value);
+      location.reload();                           // ricarica la pagina: ora vedi i pulsanti di modifica
+    } catch (e) {
+      messaggio(e.code === 'auth/too-many-requests' ? 'Troppi tentativi: riprova tra poco.' : 'Email o password errati.');
+    }
+  };
+  el('lkOk').onclick = entra;
+  finestra.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); entra(); } });
+}
+
+
+/* ---------- 6. COLLEGAMENTO ---------- */
+
+async function collega() {
+  const [{ initializeApp }, firestore, autenticazione] = await Promise.all([
+    import(SDK + 'firebase-app.js'),
+    import(SDK + 'firebase-firestore.js'),
+    import(SDK + 'firebase-auth.js')
+  ]);
+
+  const app = initializeApp(firebaseConfig);
+  const fdb = firestore.getFirestore(app);
+  const auth = autenticazione.getAuth(app);
+
+  // Aspetta di sapere se c'è un utente già entrato
+  const utente = await new Promise(ok => autenticazione.onAuthStateChanged(auth, ok));
+  const admin = !!utente && (!UID_PROPRIETARIO || utente.uid === UID_PROPRIETARIO);
+
+  const db = creaDatabase(firestore, fdb);
+  const assets = creaGestioneImmagini(firestore, fdb);
+  seguiImmagini(firestore, fdb);
+  preparaLucchetto(autenticazione, auth, admin);
+
+  // Consegna al sito (Script B) quello che chiede: database, immagini (solo a te) e chi sei
+  window.__fbResolve({
+    use: async nome => {
+      if (nome === 'db') return db;
+      if (nome === 'assets') return admin ? assets : null;
+      if (nome === 'user') return { isOwner: async () => admin, canEdit: async () => admin };
+      return null;
+    }
+  });
+}
+
+if (firebaseConfig.apiKey.startsWith('INCOLLA')) senzaCollegamento();
+else collega().catch(e => { console.error(e); senzaCollegamento(); });
+</script>
 </body>
 </html>
