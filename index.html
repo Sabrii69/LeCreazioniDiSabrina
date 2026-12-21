@@ -78,8 +78,8 @@ label{display:block;font-size:14px;font-weight:600;margin:18px 0 6px;color:var(-
 .f:focus{border-color:var(--ink);outline:none}
 .ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0}
 .p{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}
-.p img{width:100%;height:100%;object-fit:cover}
-.p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}\n.galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}.foto-cat{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}.foto-cat img{width:100%;height:100%;object-fit:cover}.foto-cat button{position:absolute;left:5px;right:5px;bottom:5px;border:0;border-radius:999px;padding:5px 7px;background:rgba(91,50,40,.88);color:white;font:12px var(--display);cursor:pointer}.foto-cat button.rimuovi{left:auto;right:5px;top:5px;bottom:auto;width:26px;height:26px;padding:0;font-size:13px}.foto-cat .copertina{position:absolute;left:5px;top:5px;background:var(--acc);color:white;border-radius:999px;padding:3px 7px;font:11px var(--display)}
+.p img{width:100%;height:100%;object-fit:contain;object-position:center center}
+.p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}\n.galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}.foto-cat{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}.foto-cat img{width:100%;height:100%;object-fit:contain;object-position:center center}.foto-cat button{position:absolute;left:5px;right:5px;bottom:5px;border:0;border-radius:999px;padding:5px 7px;background:rgba(91,50,40,.88);color:white;font:12px var(--display);cursor:pointer}.foto-cat button.rimuovi{left:auto;right:5px;top:5px;bottom:auto;width:26px;height:26px;padding:0;font-size:13px}.foto-cat .copertina{position:absolute;left:5px;top:5px;background:var(--acc);color:white;border-radius:999px;padding:3px 7px;font:11px var(--display)}
 .note{color:var(--mute);font-size:15px}
 
 /* ===== MESSAGGI E PIÈ DI PAGINA ===== */
@@ -421,7 +421,7 @@ function disegnaEditorCategoria() {
     <label>Testo</label>
     <textarea class="f" id="cTx" rows="4" placeholder="Descrivi questa sezione…">${esc(e.text)}</textarea>
     <label>Fotografie della categoria</label>
-    <p class="note">Puoi selezionare più fotografie insieme. Scegli una foto come copertina: sarà quella mostrata nel riquadro della categoria.</p>
+    <p class="note">Puoi selezionare più fotografie insieme. Le immagini vengono mostrate centrate e per intero, senza tagliare i bordi.</p>
     ${foto.length ? `<div class="galleria">${foto.map((fotoId, i) => `
       <div class="foto-cat">
         <img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1}">
