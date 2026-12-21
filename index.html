@@ -88,7 +88,7 @@ label{display:block;font-size:14px;font-weight:600;margin:18px 0 6px;color:var(-
 .ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0}
 .p{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}
 .p img{width:100%;height:100%;object-fit:cover}
-.p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}
+.p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}\n.galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}.foto-cat{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}.foto-cat img{width:100%;height:100%;object-fit:cover}.foto-cat button{position:absolute;left:5px;right:5px;bottom:5px;border:0;border-radius:999px;padding:5px 7px;background:rgba(91,50,40,.88);color:white;font:12px var(--display);cursor:pointer}.foto-cat button.rimuovi{left:auto;right:5px;top:5px;bottom:auto;width:26px;height:26px;padding:0;font-size:13px}.foto-cat .copertina{position:absolute;left:5px;top:5px;background:var(--acc);color:white;border-radius:999px;padding:3px 7px;font:11px var(--display)}
 .note{color:var(--mute);font-size:15px}
 
 /* ===== MESSAGGI E PIÈ DI PAGINA ===== */
@@ -172,7 +172,7 @@ mask-image: url("images/filigrana.png");
 </dialog>
 
 <!-- Selettori di file nascosti (galleria e fotocamera) usati dalla finestra di modifica categoria -->
-<input type="file" id="fCatG" accept="image/*" hidden>
+<input type="file" id="fCatG" accept="image/*" multiple hidden>
 <input type="file" id="fCatC" accept="image/*" capture="environment" hidden>
 
 <!-- Piccolo messaggio che compare in basso (es. "Categoria salvata") -->
@@ -308,7 +308,7 @@ async function salvaDescrizione() {
 
 
 /* ---------- 4. CATEGORIE ---------- */
-/* Ogni categoria ha: id, name (nome), text (testo), img (immagine), parent (la maxi categoria che la contiene) */
+/* Ogni categoria ha: id, name, text, img (copertina), images (galleria di ID immagini), parent */
 
 // Categorie principali: quelle senza "parent" (o con un parent che non esiste più)
 const categoriePrincipali = () =>
@@ -358,6 +358,7 @@ function apriCategoria(id) {
     <h2 style="margin-top:8px">${esc(cat.name)}</h2>
     ${idImmagineValido(cat.img) ? `<img class="main" style="aspect-ratio:auto;max-height:65vh;object-fit:contain" src="${urlImmagine(cat.img)}" alt="${esc(cat.name)}">` : ''}
     ${cat.text ? `<p style="white-space:pre-wrap">${esc(cat.text)}</p>` : ''}
+    ${(() => { const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))]; return foto.length ? `<h3 style="margin:22px 0 10px">Fotografie</h3><div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}"></div>`).join('')}</div>` : ''; })()}
     ${figli.length || puoAggiungere ? '<h3 style="margin:18px 0 10px">' + esc(testo('sottocategorie')) + '</h3>' : ''}
     ${puoAggiungere ? `
       <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -379,7 +380,7 @@ function apriCategoria(id) {
         if (!nome) return;
         $('#qAdd').disabled = true;
         const nuovoId = 'c' + Date.now().toString(36);
-        const dati = { name: nome, text: '', img: '', parent: id, created: Date.now() };
+        const dati = { name: nome, text: '', img: '', images: [], parent: id, created: Date.now() };
         try {
           await stato.db.doc('cats/' + nuovoId).set(dati);
           if (!stato.categorie.some(c => c.id === nuovoId)) stato.categorie.push({ id: nuovoId, ...dati });
@@ -401,7 +402,7 @@ function apriCategoria(id) {
 function apriEditorCategoria(cat, idPadre) {
   stato.catInModifica = cat
     ? { ...cat }
-    : { id: 'c' + Date.now().toString(36), name: '', text: '', img: '', parent: idPadre || '', created: Date.now(), nuova: true };
+    : { id: 'c' + Date.now().toString(36), name: '', text: '', img: '', images: [], parent: idPadre || '', created: Date.now(), nuova: true };
   disegnaEditorCategoria();
   $('#dCat').showModal();
 }
@@ -422,6 +423,8 @@ function menuMaxiCategoria(e) {
 // Il modulo di modifica della categoria
 function disegnaEditorCategoria() {
   const e = stato.catInModifica;
+  if (!Array.isArray(e.images)) e.images = [];
+  const foto = [...new Set([...e.images, e.img].filter(idImmagineValido))];
   $('#cBody').innerHTML = `
     <button class="x" id="cx">✕</button>
     <h2>${e.nuova ? 'Nuova categoria' : 'Modifica categoria'}</h2>
@@ -430,13 +433,17 @@ function disegnaEditorCategoria() {
     ${menuMaxiCategoria(e)}
     <label>Testo</label>
     <textarea class="f" id="cTx" rows="4" placeholder="Descrivi questa sezione…">${esc(e.text)}</textarea>
-    <label>Immagine</label>
-    ${idImmagineValido(e.img) ? `
-      <div class="ps" style="grid-template-columns:140px">
-        <div class="p"><img src="${urlImmagine(e.img)}" alt=""><b id="cRm">✕</b></div>
-      </div>` : ''}
+    <label>Fotografie della categoria</label>
+    <p class="note">Puoi selezionare più fotografie insieme. Scegli una foto come copertina: sarà quella mostrata nel riquadro della categoria.</p>
+    ${foto.length ? `<div class="galleria">${foto.map((fotoId, i) => `
+      <div class="foto-cat">
+        <img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1}">
+        ${e.img === fotoId ? '<span class="copertina">Copertina</span>' : ''}
+        <button type="button" data-cover="${esc(fotoId)}">Usa come copertina</button>
+        <button type="button" class="rimuovi" title="Rimuovi fotografia" data-remove="${esc(fotoId)}">✕</button>
+      </div>`).join('')}</div>` : '<p class="note">Nessuna fotografia aggiunta.</p>'}
     <div class="acts">
-      <button class="btn ghost" id="cGal">🖼 Dalla galleria</button>
+      <button class="btn ghost" id="cGal">🖼 Aggiungi fotografie</button>
       <button class="btn ghost" id="cCam">📷 Scatta una foto</button>
     </div>
     <p class="note" id="cM"></p>
@@ -445,7 +452,6 @@ function disegnaEditorCategoria() {
       ${e.nuova ? '' : '<button class="btn danger" id="cDel">Elimina</button>'}
     </div>`;
 
-  // Copia nel "e" quello che è scritto nei campi (prima di ridisegnare o salvare)
   const leggiCampi = () => {
     e.name = $('#cNm').value;
     e.text = $('#cTx').value;
@@ -455,12 +461,25 @@ function disegnaEditorCategoria() {
   $('#cx').onclick = () => $('#dCat').close();
   $('#cGal').onclick = () => { leggiCampi(); $('#fCatG').click(); };
   $('#cCam').onclick = () => { leggiCampi(); $('#fCatC').click(); };
-  if ($('#cRm')) $('#cRm').onclick = () => { leggiCampi(); e.img = ''; disegnaEditorCategoria(); };
+
+  $('#cBody').querySelectorAll('[data-cover]').forEach(b => b.onclick = () => {
+    leggiCampi();
+    e.img = b.dataset.cover;
+    disegnaEditorCategoria();
+  });
+  $('#cBody').querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    leggiCampi();
+    const id = b.dataset.remove;
+    e.images = (e.images || []).filter(x => x !== id);
+    if (e.img === id) e.img = e.images[0] || '';
+    disegnaEditorCategoria();
+  });
 
   $('#cSave').onclick = async () => {
     leggiCampi();
     if (!e.name.trim()) { $('#cM').textContent = 'Inserisci un nome.'; return; }
-    const { nuova, id, ...dati } = e;      // "nuova" e "id" non vanno salvati dentro il documento
+    e.images = [...new Set([...(e.images || []), e.img].filter(idImmagineValido))];
+    const { nuova, id, ...dati } = e;
     dati.name = dati.name.trim();
     $('#cSave').disabled = true;
     try {
@@ -474,7 +493,6 @@ function disegnaEditorCategoria() {
   };
 
   if (!e.nuova) $('#cDel').onclick = async () => {
-    // il primo clic chiede conferma, il secondo elimina
     if (!$('#cDel').dataset.conferma) {
       $('#cDel').dataset.conferma = '1';
       $('#cDel').textContent = 'Conferma eliminazione';
@@ -492,20 +510,35 @@ function disegnaEditorCategoria() {
 
 // Carica l'immagine scelta (da galleria o fotocamera) e la collega alla categoria
 async function caricaImmagineCategoria(files) {
-  const file = files[0];
-  if (!file || !stato.assets || !stato.catInModifica) return;
-  $('#cM').textContent = 'Carico l’immagine…';
+  const selezionati = [...(files || [])].filter(file => file && file.type.startsWith('image/'));
+  if (!selezionati.length || !stato.assets || !stato.catInModifica) return;
+  const e = stato.catInModifica;
+  $('#cM').textContent = `Carico ${selezionati.length} ${selezionati.length === 1 ? 'fotografia' : 'fotografie'}…`;
+  $('#cGal').disabled = true;
+  $('#cCam').disabled = true;
   try {
-    const risultato = await stato.assets.upload(await ridimensiona(file, 1600));
-    const e = stato.catInModifica;
-    e.name = $('#cNm').value;
-    e.text = $('#cTx').value;
-    if ($('#cPar')) e.parent = $('#cPar').value;
-    e.img = risultato.id;
+    if (!Array.isArray(e.images)) e.images = [];
+    for (const file of selezionati) {
+      const risultato = await stato.assets.upload(await ridimensiona(file, 1600));
+      e.images.push(risultato.id);
+      if (!idImmagineValido(e.img)) e.img = risultato.id;
+    }
+    e.images = [...new Set(e.images)];
+    leggiCampiEditorCategoria(e);
     disegnaEditorCategoria();
+    avviso(`${selezionati.length} ${selezionati.length === 1 ? 'fotografia caricata' : 'fotografie caricate'}`);
   } catch (err) {
-    $('#cM').textContent = 'Immagine non caricata: ' + (err.message || err.code || err);
+    $('#cM').textContent = 'Una o più fotografie non sono state caricate: ' + (err.message || err.code || err);
+    $('#cGal').disabled = false;
+    $('#cCam').disabled = false;
   }
+}
+
+// Conserva i campi testuali prima di ridisegnare l'editor dopo il caricamento
+function leggiCampiEditorCategoria(e) {
+  if ($('#cNm')) e.name = $('#cNm').value;
+  if ($('#cTx')) e.text = $('#cTx').value;
+  if ($('#cPar')) e.parent = $('#cPar').value;
 }
 $('#fCatG').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
 $('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
