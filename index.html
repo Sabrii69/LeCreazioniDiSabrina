@@ -51,8 +51,8 @@ a.btn{text-decoration:none;display:inline-block}
 .ct:hover{background:var(--c1);border-color:var(--gold);transform:translateX(3px)}
 .ct::after{content:"›";font-size:28px;line-height:1;color:var(--acc);flex:0 0 auto}
 .ct h3{font-size:clamp(18px,2.4vw,23px);font-weight:600;margin:0}
-.ct p{margin:5px 0 0;font-size:14px;line-height:1.4;color:var(--muted,var(--ink));opacity:.8}
-.ct small{display:inline-block;margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(91,50,40,.08);font-size:12px;font-weight:600;white-space:nowrap}
+.ct p{margin:5px 0 0;font-size:18px;line-height:1.4;color:var(--muted,var(--ink));opacity:.8}
+.ct small{display:inline-block;margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(91,50,40,.08);font-size:14px;font-weight:600;white-space:nowrap}
 .ct.no{color:var(--ink)}
 .ct.no::before{display:none}
 #cats{display:flex;flex-direction:column;gap:8px}
@@ -73,18 +73,18 @@ dialog::backdrop{background:rgba(60,30,25,.55);backdrop-filter:blur(6px)}
 .main{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:var(--acc2);margin:18px 0 14px}
 
 /* ===== CAMPI DI INSERIMENTO ===== */
-label{display:block;font-size:14px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
+label{display:block;font-size:16px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
 .f{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card);font-size:16px}
 .f:focus{border-color:var(--ink);outline:none}
 .ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0}
 .p{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}
 .p img{width:100%;height:100%;object-fit:contain;object-position:center center}
 .p b{position:absolute;top:6px;right:6px;background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;font-size:12px}\n.galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}.foto-cat{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--acc2)}.foto-cat img{width:100%;height:100%;object-fit:contain;object-position:center center}.foto-cat button{position:absolute;left:5px;right:5px;bottom:5px;border:0;border-radius:999px;padding:5px 7px;background:rgba(91,50,40,.88);color:white;font:12px var(--display);cursor:pointer}.foto-cat button.rimuovi{left:auto;right:5px;top:5px;bottom:auto;width:26px;height:26px;padding:0;font-size:13px}.foto-cat .copertina{position:absolute;left:5px;top:5px;background:var(--acc);color:white;border-radius:999px;padding:3px 7px;font:11px var(--display)}
-.note{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:18px;line-height:1.5}
 
 /* ===== MESSAGGI E PIÈ DI PAGINA ===== */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;z-index:99;display:none;font-weight:500;font-size:15px}
-footer{border-top:1px solid var(--line);padding:26px 0 56px;color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);padding:26px 0 56px;color:var(--mute);font-size:17px}
 
 /* ===== LUCCHETTO ===== */
 .lock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,248,243,.85);backdrop-filter:blur(10px);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:5}
@@ -99,6 +99,43 @@ mask-image: url("images/filigrana.png");
 /* ===== LUCCHETTO ===== */
 .lock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:5;opacity:.8}
 .lock:hover{opacity:1;background:var(--acc2)}
+
+/* ===== PULSANTI ROSA: rendono chiaro cosa è selezionabile ===== */
+:root{--pink-button:#D94F83;--pink-button-hover:#B9366A;--pink-soft:#FCE4EE}
+.btn,.btn.ghost,.btn.danger{background:var(--pink-button)!important;border:2px solid var(--pink-button)!important;color:#fff!important;box-shadow:0 3px 0 rgba(150,35,85,.16)}
+.btn:hover,.btn.ghost:hover,.btn.danger:hover{background:var(--pink-button-hover)!important;border-color:var(--pink-button-hover)!important;color:#fff!important;transform:translateY(-1px)}
+.btn:active,.ct:active{transform:translateY(1px)}
+.ct{background:var(--pink-soft);border:2px solid var(--pink-button);color:#713047}
+.ct:hover,.ct:focus-visible{background:#F8C8DC;border-color:var(--pink-button-hover)}
+.ct::after{color:var(--pink-button-hover);font-weight:800}
+.x,.p b,.foto-cat button,.foto-cat button.rimuovi{background:var(--pink-button)!important;color:#fff!important;border-color:var(--pink-button)!important}
+.x:hover,.p b:hover,.foto-cat button:hover{background:var(--pink-button-hover)!important}
+.foto-cat .copertina{background:var(--pink-button)!important;color:#fff!important}
+.lock{background:var(--pink-button)!important;color:#fff!important;border:2px solid var(--pink-button)!important;opacity:1}
+.lock:hover{background:var(--pink-button-hover)!important;border-color:var(--pink-button-hover)!important}
+.btn:focus-visible,.ct:focus-visible,.x:focus-visible,.lock:focus-visible{outline:3px solid #8E244F;outline-offset:3px}
+
+/* ===== TESTI SECONDARI PIU''' GRANDI E LEGGIBILI ===== */
+.about{font-size:clamp(22px,2.5vw,27px);line-height:1.6}
+.ct p{font-size:clamp(21px,2.2vw,24px);line-height:1.5}
+.ct small{font-size:18px;padding:5px 12px}
+.note{font-size:22px;line-height:1.6}
+label{font-size:19px}
+.f{font-size:19px}
+footer{font-size:20px;line-height:1.6}
+.btn{font-size:18px;padding:13px 24px}
+.toast{font-size:18px}
+.foto-cat button{font-size:15px;padding:7px 10px}
+.foto-cat .copertina{font-size:14px}
+@media(max-width:600px){
+  .about{font-size:22px}
+  .ct p{font-size:21px}
+  .ct small{font-size:17px}
+  .note{font-size:21px}
+  label{font-size:18px}
+  footer{font-size:19px}
+  .btn{font-size:17px}
+}
 </style>
 </head>
 
