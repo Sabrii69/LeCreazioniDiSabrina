@@ -45,28 +45,19 @@ a.btn{text-decoration:none;display:inline-block}
 .edit-only{display:none}.mgr .edit-only{display:inline-block}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 
-/* ===== QUADROTTI DELLE CATEGORIE ===== */
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding-bottom:clamp(24px,5vw,56px)}
-@media(min-width:700px){.cats{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}}
-.ct{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer;border-radius:clamp(20px,3vw,32px);background:var(--c1) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,3vw,28px);isolation:isolate}
-.ct::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(60,28,22,.78),rgba(60,28,22,0) 58%)}
-.ct>*{position:relative}
-.ct h3{font-size:clamp(24px,3.4vw,38px)}
-.ct p{margin:8px 0 0;font-size:15px;line-height:1.4;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ct small{display:inline-block;align-self:flex-start;margin-top:10px;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:600}
+/* ===== ELENCO TESTUALE DELLE CATEGORIE ===== */
+.cats{display:flex;flex-direction:column;gap:8px;padding-bottom:clamp(24px,5vw,56px)}
+.ct{width:100%;min-height:64px;box-sizing:border-box;cursor:pointer;border:1px solid var(--line, rgba(91,50,40,.2));border-radius:14px;background:rgba(255,255,255,.45);color:var(--ink);display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;text-align:left;transition:background .15s,border-color .15s,transform .15s}
+.ct:hover{background:var(--c1);border-color:var(--gold);transform:translateX(3px)}
+.ct::after{content:"›";font-size:28px;line-height:1;color:var(--acc);flex:0 0 auto}
+.ct h3{font-size:clamp(18px,2.4vw,23px);font-weight:600;margin:0}
+.ct p{margin:5px 0 0;font-size:14px;line-height:1.4;color:var(--muted,var(--ink));opacity:.8}
+.ct small{display:inline-block;margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(91,50,40,.08);font-size:12px;font-weight:600;white-space:nowrap}
 .ct.no{color:var(--ink)}
 .ct.no::before{display:none}
-.ct.no small{background:rgba(91,50,40,.1)}
-.ct.no:nth-child(4n+1){background:var(--c1)}
-.ct.no:nth-child(4n+2){background:var(--c2)}
-.ct.no:nth-child(4n+3){background:var(--c3)}
-.ct.no:nth-child(4n+4){background:var(--c4)}
-/* le categorie in homepage (le due collezioni) sono più grandi di quelle dentro le finestre */
-#cats{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-@media(min-width:700px){#cats{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}}
-#cats .ct{padding:clamp(22px,4vw,40px)}
-#cats .ct h3{font-size:clamp(32px,5vw,62px)}
-#cats .ct p{font-size:clamp(16px,1.8vw,20px);-webkit-line-clamp:4}
+#cats{display:flex;flex-direction:column;gap:8px}
+#cats .ct{padding:18px 22px}
+#cats .ct h3{font-size:clamp(20px,2.8vw,26px)}
 
 /* ===== CONTATTI ===== */
 #contact{margin-top:clamp(8px,2vw,24px);padding:22px 0 clamp(40px,7vw,80px);border-top:2px solid var(--gold)}
@@ -317,16 +308,13 @@ const categoriePrincipali = () =>
 // Sottocategorie di una maxi categoria
 const sottocategorie = id => stato.categorie.filter(c => c.parent === id);
 
-// Il quadrotto di una categoria (immagine di sfondo, nome, testo)
+// Una categoria è una voce testuale selezionabile, senza fotografie.
 function htmlQuadrotto(c) {
   const n = sottocategorie(c.id).length;
-  const conImmagine = idImmagineValido(c.img);
   return `
-    <div class="ct ${conImmagine ? '' : 'no'}" data-id="${esc(c.id)}"
-         ${conImmagine ? `style="background-image:url('${urlImmagine(c.img)}')"` : ''}>
-      <h3>${esc(c.name)}</h3>
+    <div class="ct" data-id="${esc(c.id)}" role="button" tabindex="0" aria-label="Apri ${esc(c.name)}">
+      <div><h3>${esc(c.name)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ''}</div>
       ${n ? `<small>${n} ${n > 1 ? 'sottocategorie' : 'sottocategoria'}</small>` : ''}
-      ${c.text ? `<p>${esc(c.text)}</p>` : ''}
     </div>`;
 }
 
@@ -356,7 +344,6 @@ function apriCategoria(id) {
     <button class="x" id="vx">✕</button>
     ${padre ? '<button class="btn ghost" id="cBk">← Indietro</button>' : ''}
     <h2 style="margin-top:8px">${esc(cat.name)}</h2>
-    ${idImmagineValido(cat.img) ? `<img class="main" style="aspect-ratio:auto;max-height:65vh;object-fit:contain" src="${urlImmagine(cat.img)}" alt="${esc(cat.name)}">` : ''}
     ${cat.text ? `<p style="white-space:pre-wrap">${esc(cat.text)}</p>` : ''}
     ${(() => { const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))]; return foto.length ? `<h3 style="margin:22px 0 10px">Fotografie</h3><div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}"></div>`).join('')}</div>` : ''; })()}
     ${figli.length || puoAggiungere ? '<h3 style="margin:18px 0 10px">' + esc(testo('sottocategorie')) + '</h3>' : ''}
