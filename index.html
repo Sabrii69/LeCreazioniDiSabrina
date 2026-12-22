@@ -457,29 +457,38 @@ label
 }
 #dFoto
 {
-  width:min(96vw,1200px);
-  max-width:96vw;
+  position:relative;
+  box-sizing:border-box;
+  width:98vw;
+  max-width:1600px;
+  height:96vh;
   max-height:96vh;
-  padding:12px;
+  padding:54px 64px 24px;
   border:0;
   border-radius:18px;
-  background:#241b1b
+  background:#241b1b;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center
 }
+#dFoto::backdrop { background:rgba(12,8,8,.88); }
 #dFoto .foto-chiudi
 {
   position:absolute;
-  top:18px;
-  right:18px;
-  z-index:2
+  top:12px;
+  right:14px;
+  z-index:5
 }
 #fotoGrande
 {
   display:block;
   max-width:100%;
-  max-height:calc(96vh - 24px);
+  max-height:calc(96vh - 82px);
   width:auto;
   height:auto;
   object-fit:contain;
+  object-position:center;
   margin:auto
 }
 .foto-cat button
@@ -1238,9 +1247,18 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 #dFoto .foto-prev { left: 18px; }
 #dFoto .foto-next { right: 18px; }
 @media (max-width: 600px) {
-  #dFoto .foto-nav { width: 38px; height: 48px; font-size: 32px; }
-  #dFoto .foto-prev { left: 8px; }
-  #dFoto .foto-next { right: 8px; }
+  #dFoto {
+    width:99vw;
+    height:94vh;
+    max-height:94vh;
+    padding:48px 42px 18px;
+    border-radius:12px
+  }
+  #fotoGrande { max-width:100%; max-height:calc(94vh - 70px); }
+  #dFoto .foto-nav { width:38px; height:48px; font-size:32px; }
+  #dFoto .foto-prev { left:5px; }
+  #dFoto .foto-next { right:5px; }
+  #dFoto .foto-chiudi { top:7px; right:8px; }
 }
 
 /* La frase informativa dei contatti sfrutta tutta la larghezza disponibile */
