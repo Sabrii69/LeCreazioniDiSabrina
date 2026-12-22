@@ -1199,6 +1199,20 @@ footer { font-size: calc(14px * var(--font-pie, 1)) !important; line-height: 1.5
 .password-wrap .f{flex:1;min-width:0}
 .password-toggle{flex:0 0 auto;white-space:nowrap;padding-inline:14px}
 
+
+/* Pulsante WhatsApp: verde riconoscibile, distinto dagli altri pulsanti rosa */
+#cLinks .btn.whatsapp {
+  background: #25D366 !important;
+  border-color: #1EBA59 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 0 rgba(20, 120, 65, .14);
+}
+#cLinks .btn.whatsapp:hover,
+#cLinks .btn.whatsapp:focus-visible {
+  background: #1FB957 !important;
+  border-color: #179E49 !important;
+  color: #FFFFFF !important;
+}
 </style>
 </head>
 
@@ -1709,9 +1723,9 @@ function mostraContatti() {
   $('#contact').hidden = !stato.admin && !haLink;
   if (stato.modificaSocial && stato.admin && $('#sF')) return;
 
-  const bottone = (link, nome) =>
-    link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram') + bottone(stato.social.wa, 'WhatsApp');
+  const bottone = (link, nome, classe = '') =>
+    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
 
   const zona = $('#cEd');
   if (stato.modificaSocial && stato.admin) {
