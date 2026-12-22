@@ -1076,6 +1076,101 @@ footer
       font-size:26px!important
     }
   }
+/* ===== RIPRISTINO ROSA CHIARO PER PULSANTI E CONTROLLI ===== */
+:root {
+  --pink-button: #F7DCE7;
+  --pink-button-hover: #F2C6D7;
+  --pink-soft: #FFF1F6;
+  --pink-border: #E8B9CB;
+  --pink-text: #713F52;
+}
+
+.btn,
+.btn.ghost,
+.btn.danger,
+.x,
+.p b,
+.foto-cat button,
+.foto-cat button.rimuovi,
+.foto-cat .copertina,
+.lock {
+  background: var(--pink-button) !important;
+  border: 2px solid var(--pink-border) !important;
+  color: var(--pink-text) !important;
+  box-shadow: 0 2px 0 rgba(150, 75, 105, .08);
+}
+
+.btn:hover,
+.btn.ghost:hover,
+.btn.danger:hover,
+.x:hover,
+.p b:hover,
+.foto-cat button:hover,
+.lock:hover {
+  background: var(--pink-button-hover) !important;
+  border-color: #DFA3BA !important;
+  color: #633348 !important;
+}
+
+.btn.danger {
+  color: #A8324B !important;
+}
+
+/* Le schede e lo sfondo del sito mantengono i colori originali. */
+
+.f,
+input,
+select,
+textarea {
+  accent-color: #D98EAD;
+}
+
+.f {
+  background: #FFF9FB !important;
+  border: 1.5px solid var(--pink-border) !important;
+  color: var(--ink) !important;
+}
+
+.f:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #D98EAD !important;
+  box-shadow: 0 0 0 3px rgba(217, 142, 173, .16);
+}
+
+.btn:focus-visible,
+.ct:focus-visible,
+.x:focus-visible,
+.lock:focus-visible,
+.f:focus-visible {
+  outline: 3px solid #D98EAD;
+  outline-offset: 3px;
+}
+
+/* Riduzione leggera del testo nel piè di pagina */
+footer {
+  font-size: calc(16px * var(--font-pie, 1));
+}
+
+/* Dimensioni dei caratteri regolabili dall'area amministratore */
+.font-control { margin: 18px 0; }
+.font-control label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.font-control input[type="range"] { width: 100%; padding: 8px 0; }
+/* Dimensioni dei caratteri regolabili dall'area amministratore */
+:root {
+  --font-testo: 1;
+  --font-titoli: 1;
+  --font-pie: 1;
+}
+body { font-size: calc(19px * var(--font-testo)); }
+p, .about, .note, label {
+  font-size: calc(19px * var(--font-testo));
+}
+.bar h2, #contact h2, .dl h2 {
+  font-size: calc(clamp(28px, 4.5vw, 54px) * var(--font-titoli));
+}
+footer { font-size: calc(16px * var(--font-pie)); }
 </style>
 </head>
 
@@ -1095,6 +1190,7 @@ footer
       <h1 id="tTitolo" class="solo-lettori">Le mie creazioni all’uncinetto</h1>
       <div id="about"></div> <!-- la descrizione viene inserita qui dallo script -->
       <button class="btn ghost edit-only" id="txtBtn" style="margin-top:12px">✎ Modifica i testi della pagina</button>
+      <button class="btn ghost edit-only" id="fontBtn" style="margin-top:8px">Aa Dimensione caratteri</button>
     </div>
   </header>
 
@@ -1129,6 +1225,7 @@ footer
 </dialog>
 <dialog id="dCat"><div class="dl" id="cBody"></div></dialog>    <!-- crea o modifica una categoria -->
 <dialog id="dTesti"><div class="dl" id="tBody"></div></dialog>  <!-- modifica i testi fissi della pagina -->
+<dialog id="dFonts"><div class="dl" id="fontBody"></div></dialog> <!-- dimensione caratteri -->
 <dialog id="dLock">                                              <!-- accesso con email e password -->
   <div class="dl">
     <button class="x" id="lkX" aria-label="Chiudi">✕</button>
@@ -1226,6 +1323,7 @@ const stato = {
   descrizione: '',                    // testo sotto il titolo
   modificaDescrizione: false,         // sto scrivendo la descrizione?
   testi: {},                          // testi fissi della pagina modificati da te
+  tipografia: { testo: 1, titoli: 1, pie: 1 }, // dimensioni dei caratteri
   categorie: [],                      // tutte le categorie
   catInModifica: null,                // la categoria che sto creando o modificando
   social: { fb: '', ig: '', wa: '' },  // link Facebook, Instagram e WhatsApp
@@ -1701,11 +1799,81 @@ function apriEditorTesti() {
 $('#txtBtn').onclick = apriEditorTesti;
 
 
+/* ---------- DIMENSIONE DEI CARATTERI ---------- */
+const TIPOGRAFIA_BASE = { testo: 1, titoli: 1, pie: 1 };
+
+function applicaTipografia() {
+  const t = { ...TIPOGRAFIA_BASE, ...(stato.tipografia || {}) };
+  document.documentElement.style.setProperty('--font-testo', t.testo);
+  document.documentElement.style.setProperty('--font-titoli', t.titoli);
+  document.documentElement.style.setProperty('--font-pie', t.pie);
+}
+
+function apriEditorCaratteri() {
+  const t = { ...TIPOGRAFIA_BASE, ...(stato.tipografia || {}) };
+  $('#fontBody').innerHTML = `
+    <button class="x" id="fontX" aria-label="Chiudi">✕</button>
+    <h2>Dimensione caratteri</h2>
+    <p class="note">Regola le dimensioni dei testi del sito. Le modifiche vengono salvate anche per le visite successive.</p>
+    <div class="font-control">
+      <label for="fontTesto">Testo generale: <strong id="fontTestoVal">${Math.round(t.testo*100)}%</strong></label>
+      <input class="f" id="fontTesto" type="range" min="0.8" max="1.25" step="0.05" value="${t.testo}">
+    </div>
+    <div class="font-control">
+      <label for="fontTitoli">Titoli: <strong id="fontTitoliVal">${Math.round(t.titoli*100)}%</strong></label>
+      <input class="f" id="fontTitoli" type="range" min="0.8" max="1.25" step="0.05" value="${t.titoli}">
+    </div>
+    <div class="font-control">
+      <label for="fontPie">Piè di pagina: <strong id="fontPieVal">${Math.round(t.pie*100)}%</strong></label>
+      <input class="f" id="fontPie" type="range" min="0.75" max="1.25" step="0.05" value="${t.pie}">
+    </div>
+    <p class="note" id="fontMsg"></p>
+    <div class="acts">
+      <button class="btn ghost" id="fontReset">Ripristina</button>
+      <button class="btn" id="fontSave">Salva dimensioni</button>
+    </div>`;
+
+  const aggiornaAnteprima = () => {
+    stato.tipografia = {
+      testo: Number($('#fontTesto').value),
+      titoli: Number($('#fontTitoli').value),
+      pie: Number($('#fontPie').value)
+    };
+    $('#fontTestoVal').textContent = Math.round(stato.tipografia.testo*100) + '%';
+    $('#fontTitoliVal').textContent = Math.round(stato.tipografia.titoli*100) + '%';
+    $('#fontPieVal').textContent = Math.round(stato.tipografia.pie*100) + '%';
+    applicaTipografia();
+  };
+  ['fontTesto','fontTitoli','fontPie'].forEach(id => $('#'+id).addEventListener('input', aggiornaAnteprima));
+  $('#fontX').onclick = () => { stato.tipografia = { ...t }; applicaTipografia(); $('#dFonts').close(); };
+  $('#fontReset').onclick = () => {
+    $('#fontTesto').value = TIPOGRAFIA_BASE.testo;
+    $('#fontTitoli').value = TIPOGRAFIA_BASE.titoli;
+    $('#fontPie').value = TIPOGRAFIA_BASE.pie;
+    aggiornaAnteprima();
+  };
+  $('#fontSave').onclick = async () => {
+    const bottone = $('#fontSave');
+    bottone.disabled = true;
+    try {
+      await stato.db.doc('site/typography').set({ ...stato.tipografia });
+      $('#dFonts').close();
+      avviso('Dimensioni dei caratteri salvate');
+    } catch (e) {
+      $('#fontMsg').textContent = 'Errore durante il salvataggio: ' + (e.message || e.code);
+      bottone.disabled = false;
+    }
+  };
+  $('#dFonts').showModal();
+}
+$('#fontBtn').onclick = apriEditorCaratteri;
+applicaTipografia();
+
 /* ---------- 7. AVVIO ---------- */
 
 // Cliccando fuori da una finestra si chiude (tranne quella di modifica, per non perdere ciò che hai scritto)
 document.querySelectorAll('dialog').forEach(d =>
-  d.addEventListener('click', e => { if (e.target === d && d.id !== 'dCat' && d.id !== 'dTesti') d.close(); }));
+  d.addEventListener('click', e => { if (e.target === d && d.id !== 'dCat' && d.id !== 'dTesti' && d.id !== 'dFonts') d.close(); }));
 
 async function avvia() {
   aggiornaTutto();
@@ -1741,6 +1909,13 @@ async function avvia() {
     db.doc('site/texts').onSnapshot(
       d => { stato.testi = (d.exists && d.data()) || {}; mostraTesti(); },
       () => avviso('Errore nel caricamento dei testi'));
+
+    db.doc('site/typography').onSnapshot(
+      d => {
+        stato.tipografia = { ...TIPOGRAFIA_BASE, ...((d.exists && d.data()) || {}) };
+        applicaTipografia();
+      },
+      () => avviso('Errore nel caricamento delle dimensioni dei caratteri'));
 
     aggiornaTutto();
   } catch (e) {
