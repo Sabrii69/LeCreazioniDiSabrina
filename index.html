@@ -1795,7 +1795,9 @@ const CAMPI_TESTI = [
 ];
 
 // Il testo da usare: il tuo, se l'hai scritto, altrimenti quello originale
-const testo = chiave => (stato.testi[chiave] || '').trim() || TESTI_BASE[chiave];
+const testo = chiave => Object.prototype.hasOwnProperty.call(stato.testi, chiave)
+  ? String(stato.testi[chiave] ?? '').trim()
+  : TESTI_BASE[chiave];
 
 function mostraTesti() {
   const imposta = (selettore, chiave) => { const e = $(selettore); if (e) e.textContent = testo(chiave); };
@@ -1811,32 +1813,52 @@ function apriEditorTesti() {
   $('#tBody').innerHTML = `
     <button class="x" id="tx">✕</button>
     <h2>Testi della pagina</h2>
-    <p class="note">Qui cambi i titoli e le frasi fisse del sito. Se lasci un campo vuoto, torna il testo originale.</p>
+    <p class="note">Qui cambi i titoli e le frasi fisse del sito. Se lasci un campo vuoto e salvi, il testo verrà rimosso dalla pagina.</p>
     ${CAMPI_TESTI.map(([chiave, etichetta, lungo]) => `
       <label>${esc(etichetta)}</label>
       ${lungo
         ? `<textarea class="f" rows="2" data-k="${chiave}">${esc(testo(chiave))}</textarea>`
         : `<input class="f" data-k="${chiave}" value="${esc(testo(chiave))}">`}`).join('')}
-    <p class="note" id="tM"></p>
+    <p class="note" id="tM" role="status" aria-live="polite"></p>
     <div class="acts"><button class="btn" id="tSave">Salva</button></div>`;
 
   $('#tx').onclick = () => $('#dTesti').close();
   $('#tSave').onclick = async () => {
+    const pulsante = $('#tSave');
+    const messaggio = $('#tM');
+    if (pulsante.disabled) return; // evita doppi invii
+    if (!stato.db) {
+      messaggio.textContent = 'Collegamento al database non disponibile. Ricarica la pagina e riprova.';
+      return;
+    }
+
     const dati = {};
     $('#tBody').querySelectorAll('[data-k]').forEach(campo => {
       const v = campo.value.trim();
-      dati[campo.dataset.k] = (v === TESTI_BASE[campo.dataset.k]) ? '' : v;   // uguale all'originale = niente da salvare
+      dati[campo.dataset.k] = (v === TESTI_BASE[campo.dataset.k]) ? '' : v;
     });
-    $('#tSave').disabled = true;
+
+    pulsante.disabled = true;
+    pulsante.textContent = 'Salvataggio…';
+    messaggio.textContent = 'Sto salvando i testi…';
     try {
-      await stato.db.doc('site/texts').set(dati);
-      stato.testi = dati;
+      // Aggiorna solo i campi dei testi, senza sovrascrivere eventuali altri dati del documento.
+      await stato.db.doc('site/texts').set(dati, { merge: true });
+      stato.testi = { ...stato.testi, ...dati };
       mostraTesti();
       $('#dTesti').close();
-      avviso('Testi salvati');
+      avviso('Testi salvati correttamente');
     } catch (e) {
-      $('#tM').textContent = 'Errore: ' + (e.message || e.code);
-      $('#tSave').disabled = false;
+      const dettaglio = e && (e.message || e.code);
+      messaggio.textContent = !navigator.onLine
+        ? 'Connessione assente: controlla Internet e premi di nuovo “Salva testi”.'
+        : 'Salvataggio non riuscito' + (dettaglio ? ': ' + dettaglio : '.');
+    } finally {
+      // Se la finestra è ancora aperta, consenti sempre un nuovo tentativo.
+      if ($('#tSave')) {
+        pulsante.disabled = false;
+        pulsante.textContent = 'Salva testi';
+      }
     }
   };
   $('#dTesti').showModal();
@@ -2021,7 +2043,7 @@ function creaDatabase(firestore, fdb) {
     doc(percorso) {
       const rif = firestore.doc(fdb, ...percorso.split('/'));
       return {
-        set: dati => firestore.setDoc(rif, dati),
+        set: (dati, opzioni) => firestore.setDoc(rif, dati, opzioni),
         update: dati => firestore.updateDoc(rif, dati),
         delete: () => firestore.deleteDoc(rif),
         onSnapshot: (quandoCambia, errore) => firestore.onSnapshot(rif, s => quandoCambia(istantanea(s)), errore)
