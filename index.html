@@ -1280,32 +1280,79 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
   }
 }
 
-/* Finestra categoria: barra di scorrimento ben visibile e frecce sempre accessibili */
-#dView { position:relative; overflow:hidden; scrollbar-width:auto; scrollbar-color:#9B817A #F5E4DE; }
-#dView .dl {
-  max-height:92vh; overflow-y:auto; overflow-x:hidden;
-  padding-right:clamp(66px,8vw,82px); scrollbar-width:auto;
-  scrollbar-color:#9B817A #F5E4DE; scrollbar-gutter:stable;
-  -webkit-overflow-scrolling:touch;
+/* Finestra categoria: barra e frecce allineate sul lato destro, con spazio agli angoli */
+#dView {
+  position: relative;
+  width: 98vw;
+  max-width: 1400px;
+  max-height: 94vh;
+  border-radius: 16px;
+  overflow: hidden;
+  scrollbar-width: auto;
+  scrollbar-color: #9B817A #F5E4DE;
 }
-#dView .dl::-webkit-scrollbar { width:14px; }
-#dView .dl::-webkit-scrollbar-track { background:#F5E4DE; border-radius:999px; margin:14px 0; }
-#dView .dl::-webkit-scrollbar-thumb { background:#9B817A; border:3px solid #F5E4DE; border-radius:999px; }
+#dView .dl {
+  max-height: 94vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 66px;
+  scrollbar-width: auto;
+  scrollbar-color: #9B817A #F5E4DE;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+#dView .dl::-webkit-scrollbar { width: 14px; }
+#dView .dl::-webkit-scrollbar-track {
+  background: #F5E4DE;
+  border-radius: 999px;
+  margin: 52px 0;
+}
+#dView .dl::-webkit-scrollbar-thumb {
+  background: #9B817A;
+  border: 3px solid #F5E4DE;
+  border-radius: 999px;
+}
 #dView .v-scroll-controls {
-  position:absolute; z-index:10; top:50%; right:12px; transform:translateY(-50%);
-  display:flex; flex-direction:column; gap:12px; pointer-events:none;
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  pointer-events: none;
 }
 #dView .v-scroll-controls button {
-  pointer-events:auto; display:grid; place-items:center; width:42px; height:42px; padding:0;
-  border:2px solid #D9AEBB; border-radius:50%; background:#FBE8EE; color:#70404D;
-  box-shadow:0 2px 8px rgba(91,50,40,.18); font:800 29px/1 Arial,sans-serif; cursor:pointer;
+  position: absolute;
+  right: 12px;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid #D9AEBB;
+  border-radius: 50%;
+  background: #FBE8EE;
+  color: #70404D;
+  box-shadow: 0 2px 8px rgba(91,50,40,.18);
+  font: 800 28px/1 Arial, sans-serif;
+  cursor: pointer;
 }
-#dView .v-scroll-controls button:hover { background:#F2D2DE; border-color:#B85C6B; }
-#dView .v-scroll-controls button:focus-visible { outline:3px solid #B85C6B; outline-offset:3px; }
-@media(max-width:600px) {
-  #dView .dl { padding-right:62px; }
-  #dView .v-scroll-controls { right:8px; gap:10px; }
-  #dView .v-scroll-controls button { width:38px; height:38px; }
+#dView #vScrollUp { top: 8px; }
+#dView #vScrollDown { bottom: 8px; }
+#dView .v-scroll-controls button:hover {
+  background: #F2D2DE;
+  border-color: #B85C6B;
+}
+#dView .v-scroll-controls button:focus-visible {
+  outline: 3px solid #B85C6B;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  #dView { width: 98vw; max-width: 98vw; border-radius: 12px; }
+  #dView .dl { padding-right: 58px; }
+  #dView .v-scroll-controls button {
+    right: 8px;
+    width: 36px;
+    height: 36px;
+  }
 }
 
 </style>
