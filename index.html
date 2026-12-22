@@ -1163,14 +1163,36 @@ footer {
   --font-titoli: 1;
   --font-pie: 1;
 }
-body { font-size: calc(19px * var(--font-testo)); }
+body { font-size: calc(17px * var(--font-testo)); }
 p, .about, .note, label {
-  font-size: calc(19px * var(--font-testo));
+  font-size: calc(17px * var(--font-testo));
 }
 .bar h2, #contact h2, .dl h2 {
-  font-size: calc(clamp(28px, 4.5vw, 54px) * var(--font-titoli));
+  font-size: calc(clamp(25px, 4vw, 48px) * var(--font-titoli));
 }
-footer { font-size: calc(16px * var(--font-pie)); }
+footer { font-size: calc(15px * var(--font-pie)); }
+
+/* ===== DIMENSIONI PIU' EQUILIBRATE: RIPRISTINO DELLA SCALA DELLA PAGINA ===== */
+body { font-size: calc(16px * var(--font-testo, 1)) !important; }
+p, .about, .note { font-size: calc(16px * var(--font-testo, 1)) !important; line-height: 1.55 !important; }
+.ct p { font-size: calc(16px * var(--font-testo, 1)) !important; line-height: 1.5 !important; }
+.ct small { font-size: calc(13px * var(--font-testo, 1)) !important; }
+label { font-size: calc(14px * var(--font-testo, 1)) !important; line-height: 1.4 !important; }
+.f, input, select, textarea { font-size: calc(15px * var(--font-testo, 1)) !important; padding: 10px 12px !important; }
+footer { font-size: calc(14px * var(--font-pie, 1)) !important; line-height: 1.5 !important; }
+.btn { font-size: calc(15px * var(--font-testo, 1)) !important; padding: 10px 18px !important; line-height: 1.25 !important; }
+.toast { font-size: calc(15px * var(--font-testo, 1)) !important; }
+.foto-cat button { font-size: calc(13px * var(--font-testo, 1)) !important; padding: 7px 10px !important; }
+.foto-cat .copertina { font-size: calc(12px * var(--font-testo, 1)) !important; padding: 5px 8px !important; }
+.x { font-size: 19px !important; width: 40px !important; height: 40px !important; }
+.bar h2, #contact h2, .dl h2 { font-size: calc(clamp(23px, 3vw, 34px) * var(--font-titoli, 1)) !important; }
+@media (max-width: 600px) {
+  .about, .ct p, .note { font-size: calc(15px * var(--font-testo, 1)) !important; }
+  label { font-size: calc(14px * var(--font-testo, 1)) !important; }
+  footer { font-size: calc(13px * var(--font-pie, 1)) !important; }
+  .btn { font-size: calc(14px * var(--font-testo, 1)) !important; padding: 9px 14px !important; }
+  .f, input, select, textarea { font-size: calc(14px * var(--font-testo, 1)) !important; }
+}
 </style>
 </head>
 
