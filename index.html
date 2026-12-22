@@ -1192,6 +1192,30 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
   border-color: #179E49 !important;
   color: #FFFFFF !important;
 }
+
+#dFoto .foto-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 46px;
+  height: 58px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  background: rgba(30,22,22,.72);
+  color: #fff;
+  font: 38px/1 sans-serif;
+  cursor: pointer;
+}
+#dFoto .foto-nav:hover { background: rgba(30,22,22,.92); }
+#dFoto .foto-nav[hidden] { display: none; }
+#dFoto .foto-prev { left: 18px; }
+#dFoto .foto-next { right: 18px; }
+@media (max-width: 600px) {
+  #dFoto .foto-nav { width: 38px; height: 48px; font-size: 32px; }
+  #dFoto .foto-prev { left: 8px; }
+  #dFoto .foto-next { right: 8px; }
+}
 </style>
 </head>
 
@@ -1241,7 +1265,9 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 <dialog id="dView"><div class="dl" id="vBody"></div></dialog>   <!-- scheda di una categoria -->
 <dialog id="dFoto" aria-label="Fotografia ingrandita">
   <button class="x foto-chiudi" id="fotoChiudi" aria-label="Chiudi">✕</button>
+  <button class="foto-nav foto-prev" id="fotoPrev" type="button" aria-label="Fotografia precedente">‹</button>
   <img id="fotoGrande" alt="Fotografia ingrandita">
+  <button class="foto-nav foto-next" id="fotoNext" type="button" aria-label="Fotografia successiva">›</button>
 </dialog>
 <dialog id="dCat"><div class="dl" id="cBody"></div></dialog>    <!-- crea o modifica una categoria -->
 <dialog id="dTesti"><div class="dl" id="tBody"></div></dialog>  <!-- modifica i testi fissi della pagina -->
@@ -1399,15 +1425,38 @@ async function salvaDescrizione() {
 }
 
 
-// Visualizza una fotografia a tutto schermo, sia dalla galleria pubblica sia dall'editor.
-function apriFoto(src, alt = 'Fotografia ingrandita') {
+// Visualizzatore fotografico con navigazione tra le immagini della stessa galleria.
+let fotoCorrenti = [];
+let indiceFoto = 0;
+function aggiornaFotoGrande() {
+  if (!fotoCorrenti.length) return;
+  const foto = fotoCorrenti[indiceFoto];
+  $('#fotoGrande').src = foto.src;
+  $('#fotoGrande').alt = foto.alt || 'Fotografia ingrandita';
+  const piuFoto = fotoCorrenti.length > 1;
+  $('#fotoPrev').hidden = !piuFoto;
+  $('#fotoNext').hidden = !piuFoto;
+}
+function apriFoto(src, alt = 'Fotografia ingrandita', elenco = null, indice = 0) {
   if (!src) return;
-  $('#fotoGrande').src = src;
-  $('#fotoGrande').alt = alt;
+  fotoCorrenti = Array.isArray(elenco) && elenco.length ? elenco : [{ src, alt }];
+  indiceFoto = Math.max(0, Math.min(indice, fotoCorrenti.length - 1));
+  aggiornaFotoGrande();
   if (!$('#dFoto').open) $('#dFoto').showModal();
 }
+function scorriFoto(direzione) {
+  if (fotoCorrenti.length < 2) return;
+  indiceFoto = (indiceFoto + direzione + fotoCorrenti.length) % fotoCorrenti.length;
+  aggiornaFotoGrande();
+}
+$('#fotoPrev').onclick = () => scorriFoto(-1);
+$('#fotoNext').onclick = () => scorriFoto(1);
 $('#fotoChiudi').onclick = () => $('#dFoto').close();
 $('#dFoto').addEventListener('click', e => { if (e.target === $('#dFoto')) $('#dFoto').close(); });
+$('#dFoto').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { e.preventDefault(); scorriFoto(-1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); scorriFoto(1); }
+});
 
 /* ---------- 4. CATEGORIE ---------- */
 /* Ogni categoria ha: id, name, text, img (copertina), images (galleria di ID immagini), parent */
@@ -1468,9 +1517,11 @@ function apriCategoria(id) {
     ${stato.admin ? '<div class="acts"><button class="btn ghost" id="cEdit">Modifica categoria</button></div>' : ''}`;
 
   $('#vx').onclick = () => $('#dView').close();
-  $('#vBody').querySelectorAll('.galleria .foto-cat img').forEach(img => {
-    img.onclick = () => apriFoto(img.src, img.alt);
-    img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apriFoto(img.src, img.alt); } };
+  const immaginiVista = [...$('#vBody').querySelectorAll('.galleria .foto-cat img')];
+  const elencoVista = immaginiVista.map(img => ({ src: img.src, alt: img.alt }));
+  immaginiVista.forEach((img, i) => {
+    img.onclick = () => apriFoto(img.src, img.alt, elencoVista, i);
+    img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apriFoto(img.src, img.alt, elencoVista, i); } };
   });
   if (padre) $('#cBk').onclick = () => apriCategoria(padre.id);
   $('#vBody').querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
@@ -1555,9 +1606,11 @@ function disegnaEditorCategoria() {
       ${e.nuova ? '' : '<button class="btn danger" id="cDel">Elimina</button>'}
     </div>`;
 
-  $('#cBody').querySelectorAll('.galleria .foto-cat img').forEach(img => {
-    img.onclick = () => apriFoto(img.src, img.alt);
-    img.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); apriFoto(img.src, img.alt); } };
+  const immaginiEditor = [...$('#cBody').querySelectorAll('.galleria .foto-cat img')];
+  const elencoEditor = immaginiEditor.map(img => ({ src: img.src, alt: img.alt }));
+  immaginiEditor.forEach((img, i) => {
+    img.onclick = () => apriFoto(img.src, img.alt, elencoEditor, i);
+    img.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); apriFoto(img.src, img.alt, elencoEditor, i); } };
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
     img.setAttribute('aria-label', 'Ingrandisci fotografia');
