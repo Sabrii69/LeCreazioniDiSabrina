@@ -1193,6 +1193,12 @@ footer { font-size: calc(14px * var(--font-pie, 1)) !important; line-height: 1.5
   .btn { font-size: calc(14px * var(--font-testo, 1)) !important; padding: 9px 14px !important; }
   .f, input, select, textarea { font-size: calc(14px * var(--font-testo, 1)) !important; }
 }
+
+/* Controllo per mostrare/nascondere la password nell'accesso admin */
+.password-wrap{display:flex;align-items:stretch;gap:8px;width:100%}
+.password-wrap .f{flex:1;min-width:0}
+.password-toggle{flex:0 0 auto;white-space:nowrap;padding-inline:14px}
+
 </style>
 </head>
 
@@ -1256,7 +1262,10 @@ footer { font-size: calc(14px * var(--font-pie, 1)) !important; line-height: 1.5
     <label>Email</label>
     <input class="f" type="email" id="lkU" autocomplete="username" autocapitalize="none">
     <label>Password</label>
-    <input class="f" type="password" id="lkA" autocomplete="current-password">
+    <div class="password-wrap">
+      <input class="f" type="password" id="lkA" autocomplete="current-password">
+      <button class="btn ghost password-toggle" type="button" id="lkMostra" aria-controls="lkA" aria-pressed="false">Mostra</button>
+    </div>
     <p class="note" id="lkM"></p>
     <div class="acts"><button class="btn" id="lkOk">Entra</button></div>
   </div>
@@ -2101,6 +2110,17 @@ function preparaLucchetto(autenticazione, auth, admin) {
     el('lkU').focus();
   };
   el('lkX').onclick = () => finestra.close();
+
+  // Mostra o nasconde la password senza modificarne il contenuto
+  const campoPassword = el('lkA'), pulsanteMostra = el('lkMostra');
+  pulsanteMostra.onclick = () => {
+    const visibile = campoPassword.type === 'password';
+    campoPassword.type = visibile ? 'text' : 'password';
+    pulsanteMostra.textContent = visibile ? 'Nascondi' : 'Mostra';
+    pulsanteMostra.setAttribute('aria-pressed', String(visibile));
+    pulsanteMostra.setAttribute('aria-label', visibile ? 'Nascondi password' : 'Mostra password');
+    campoPassword.focus();
+  };
 
   const entra = async () => {
     messaggio('Accesso in corso…');
