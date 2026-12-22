@@ -1279,6 +1279,35 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
     line-height: 1.4 !important;
   }
 }
+
+/* Finestra categoria: barra di scorrimento ben visibile e frecce sempre accessibili */
+#dView { position:relative; overflow:hidden; scrollbar-width:auto; scrollbar-color:#9B817A #F5E4DE; }
+#dView .dl {
+  max-height:92vh; overflow-y:auto; overflow-x:hidden;
+  padding-right:clamp(66px,8vw,82px); scrollbar-width:auto;
+  scrollbar-color:#9B817A #F5E4DE; scrollbar-gutter:stable;
+  -webkit-overflow-scrolling:touch;
+}
+#dView .dl::-webkit-scrollbar { width:14px; }
+#dView .dl::-webkit-scrollbar-track { background:#F5E4DE; border-radius:999px; margin:14px 0; }
+#dView .dl::-webkit-scrollbar-thumb { background:#9B817A; border:3px solid #F5E4DE; border-radius:999px; }
+#dView .v-scroll-controls {
+  position:absolute; z-index:10; top:50%; right:12px; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:12px; pointer-events:none;
+}
+#dView .v-scroll-controls button {
+  pointer-events:auto; display:grid; place-items:center; width:42px; height:42px; padding:0;
+  border:2px solid #D9AEBB; border-radius:50%; background:#FBE8EE; color:#70404D;
+  box-shadow:0 2px 8px rgba(91,50,40,.18); font:800 29px/1 Arial,sans-serif; cursor:pointer;
+}
+#dView .v-scroll-controls button:hover { background:#F2D2DE; border-color:#B85C6B; }
+#dView .v-scroll-controls button:focus-visible { outline:3px solid #B85C6B; outline-offset:3px; }
+@media(max-width:600px) {
+  #dView .dl { padding-right:62px; }
+  #dView .v-scroll-controls { right:8px; gap:10px; }
+  #dView .v-scroll-controls button { width:38px; height:38px; }
+}
+
 </style>
 </head>
 
@@ -1325,7 +1354,13 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 <button class="lock" id="lockBtn" aria-label="Area riservata"></button>
 
 <!-- FINESTRE -->
-<dialog id="dView"><div class="dl" id="vBody"></div></dialog>   <!-- scheda di una categoria -->
+<dialog id="dView">
+  <div class="dl" id="vBody"></div>
+  <div class="v-scroll-controls" aria-label="Comandi di scorrimento">
+    <button type="button" id="vScrollUp" aria-label="Scorri verso l’alto" title="Scorri verso l’alto">⌃</button>
+    <button type="button" id="vScrollDown" aria-label="Scorri verso il basso" title="Scorri verso il basso">⌄</button>
+  </div>
+</dialog>   <!-- scheda di una categoria -->
 <dialog id="dFoto" aria-label="Fotografia ingrandita">
   <button class="x foto-chiudi" id="fotoChiudi" aria-label="Chiudi">✕</button>
   <button class="foto-nav foto-prev" id="fotoPrev" type="button" aria-label="Fotografia precedente">‹</button>
@@ -1530,6 +1565,16 @@ const categoriePrincipali = () =>
 
 // Sottocategorie di una maxi categoria
 const sottocategorie = id => stato.categorie.filter(c => c.parent === id);
+
+// Frecce laterali della finestra categoria: scorrono il contenuto senza nascondere la barra.
+document.getElementById('vScrollUp').addEventListener('click', () => {
+  const area = document.getElementById('vBody');
+  area.scrollBy({ top: -Math.max(240, area.clientHeight * 0.72), behavior: 'smooth' });
+});
+document.getElementById('vScrollDown').addEventListener('click', () => {
+  const area = document.getElementById('vBody');
+  area.scrollBy({ top: Math.max(240, area.clientHeight * 0.72), behavior: 'smooth' });
+});
 
 // Una categoria è una voce testuale selezionabile, senza fotografie.
 function htmlQuadrotto(c) {
