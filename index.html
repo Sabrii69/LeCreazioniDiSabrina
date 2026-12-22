@@ -1193,6 +1193,32 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
   color: #FFFFFF !important;
 }
 
+/* Colori dedicati ai pulsanti dei social */
+#cLinks .btn.facebook {
+  background: #1877F2 !important;
+  border-color: #1464CC !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 0 rgba(15, 65, 130, .16);
+}
+#cLinks .btn.facebook:hover,
+#cLinks .btn.facebook:focus-visible {
+  background: #145FC2 !important;
+  border-color: #104FA3 !important;
+  color: #FFFFFF !important;
+}
+#cLinks .btn.instagram {
+  background: #A83270 !important;
+  border-color: #8F285F !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 0 rgba(100, 25, 65, .16);
+}
+#cLinks .btn.instagram:hover,
+#cLinks .btn.instagram:focus-visible {
+  background: #872457 !important;
+  border-color: #701C48 !important;
+  color: #FFFFFF !important;
+}
+
 #dFoto .foto-nav {
   position: absolute;
   top: 50%;
@@ -1215,6 +1241,22 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
   #dFoto .foto-nav { width: 38px; height: 48px; font-size: 32px; }
   #dFoto .foto-prev { left: 8px; }
   #dFoto .foto-next { right: 8px; }
+}
+
+/* La frase informativa dei contatti sfrutta tutta la larghezza disponibile */
+#contact .note {
+  width: 100% !important;
+  max-width: none !important;
+  font-size: clamp(18px, 2.15vw, 25px) !important;
+  line-height: 1.4 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+@media (max-width: 600px) {
+  #contact .note {
+    font-size: clamp(17px, 4.5vw, 21px) !important;
+    line-height: 1.4 !important;
+  }
 }
 </style>
 </head>
@@ -1754,7 +1796,7 @@ function mostraContatti() {
 
   const bottone = (link, nome, classe = '') =>
     link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
 
   const zona = $('#cEd');
   if (stato.modificaSocial && stato.admin) {
