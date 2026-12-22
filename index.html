@@ -468,10 +468,13 @@ label
   border-radius:18px;
   background:#241b1b;
   overflow:hidden;
-  display:flex;
   align-items:center;
   justify-content:center
 }
+/* Il visualizzatore deve comparire soltanto quando viene aperto: evita
+   che il riquadro vuoto resti visibile in fondo alla pagina. */
+#dFoto:not([open]) { display:none; }
+#dFoto[open] { display:flex; }
 #dFoto::backdrop { background:rgba(12,8,8,.88); }
 #dFoto .foto-chiudi
 {
