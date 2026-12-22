@@ -450,7 +450,35 @@ label
   width:100%;
   height:100%;
   object-fit:contain;
-  object-position:center center
+  object-position:center center;
+  cursor:zoom-in
+}
+#dFoto
+{
+  width:min(96vw,1200px);
+  max-width:96vw;
+  max-height:96vh;
+  padding:12px;
+  border:0;
+  border-radius:18px;
+  background:#241b1b
+}
+#dFoto .foto-chiudi
+{
+  position:absolute;
+  top:18px;
+  right:18px;
+  z-index:2
+}
+#fotoGrande
+{
+  display:block;
+  max-width:100%;
+  max-height:calc(96vh - 24px);
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  margin:auto
 }
 .foto-cat button
 {
@@ -552,15 +580,16 @@ footer
   opacity:.17;
   -webkit-mask-image: url("images/filigrana.png");
   mask-image: url("images/filigrana.png");
-  @media(max-width:699px)
+}
+@media(max-width:699px)
+{
+  .wmwrap
   {
-    .wmwrap
-    {
-      -webkit-mask-size:380px 380px;
-      mask-size:380px 380px
-    }
+    -webkit-mask-size:380px 380px;
+    mask-size:380px 380px
   }
-  /* ===== LUCCHETTO ===== */
+}
+/* ===== LUCCHETTO ===== */
   .lock
   {
     position:fixed;
@@ -1094,6 +1123,10 @@ footer
 
 <!-- FINESTRE -->
 <dialog id="dView"><div class="dl" id="vBody"></div></dialog>   <!-- scheda di una categoria -->
+<dialog id="dFoto" aria-label="Fotografia ingrandita">
+  <button class="x foto-chiudi" id="fotoChiudi" aria-label="Chiudi">✕</button>
+  <img id="fotoGrande" alt="Fotografia ingrandita">
+</dialog>
 <dialog id="dCat"><div class="dl" id="cBody"></div></dialog>    <!-- crea o modifica una categoria -->
 <dialog id="dTesti"><div class="dl" id="tBody"></div></dialog>  <!-- modifica i testi fissi della pagina -->
 <dialog id="dLock">                                              <!-- accesso con email e password -->
@@ -1195,7 +1228,7 @@ const stato = {
   testi: {},                          // testi fissi della pagina modificati da te
   categorie: [],                      // tutte le categorie
   catInModifica: null,                // la categoria che sto creando o modificando
-  social: { fb: '', ig: '' },         // link Facebook e Instagram
+  social: { fb: '', ig: '', wa: '' },  // link Facebook, Instagram e WhatsApp
   modificaSocial: false               // sto scrivendo i contatti?
 };
 
@@ -1206,6 +1239,7 @@ function aggiornaTutto() {
   mostraCategorie();
   mostraContatti();
 }
+window.aggiornaTutto = aggiornaTutto;
 
 
 /* ---------- 3. DESCRIZIONE ---------- */
@@ -1245,6 +1279,16 @@ async function salvaDescrizione() {
   }
 }
 
+
+// Visualizza una fotografia a tutto schermo, sia dalla galleria pubblica sia dall'editor.
+function apriFoto(src, alt = 'Fotografia ingrandita') {
+  if (!src) return;
+  $('#fotoGrande').src = src;
+  $('#fotoGrande').alt = alt;
+  if (!$('#dFoto').open) $('#dFoto').showModal();
+}
+$('#fotoChiudi').onclick = () => $('#dFoto').close();
+$('#dFoto').addEventListener('click', e => { if (e.target === $('#dFoto')) $('#dFoto').close(); });
 
 /* ---------- 4. CATEGORIE ---------- */
 /* Ogni categoria ha: id, name, text, img (copertina), images (galleria di ID immagini), parent */
@@ -1286,6 +1330,7 @@ function apriCategoria(id) {
   if (!cat) return;
   const padre = stato.categorie.find(c => c.id === cat.parent);
   const figli = sottocategorie(id);
+  const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))];
   const puoAggiungere = stato.admin && !padre;   // si aggiungono sottocategorie solo dentro le maxi categorie
 
   $('#vBody').innerHTML = `
@@ -1293,7 +1338,7 @@ function apriCategoria(id) {
     ${padre ? '<button class="btn ghost" id="cBk">← Indietro</button>' : ''}
     <h2 style="margin-top:8px">${esc(cat.name)}</h2>
     ${cat.text ? `<p style="white-space:pre-wrap">${esc(cat.text)}</p>` : ''}
-    ${(() => { const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))]; return foto.length ? `<h3 style="margin:22px 0 10px">Fotografie</h3><div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}"></div>`).join('')}</div>` : ''; })()}
+    ${foto.length ? `<h3 style="margin:22px 0 10px">Fotografie</h3><div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}" tabindex="0" role="button" aria-label="Ingrandisci fotografia ${i + 1}"></div>`).join('')}</div>` : ''}
     ${figli.length || puoAggiungere ? '<h3 style="margin:18px 0 10px">' + esc(testo('sottocategorie')) + '</h3>' : ''}
     ${puoAggiungere ? `
       <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -1304,6 +1349,10 @@ function apriCategoria(id) {
     ${stato.admin ? '<div class="acts"><button class="btn ghost" id="cEdit">Modifica categoria</button></div>' : ''}`;
 
   $('#vx').onclick = () => $('#dView').close();
+  $('#vBody').querySelectorAll('.galleria .foto-cat img').forEach(img => {
+    img.onclick = () => apriFoto(img.src, img.alt);
+    img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apriFoto(img.src, img.alt); } };
+  });
   if (padre) $('#cBk').onclick = () => apriCategoria(padre.id);
   $('#vBody').querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
 
@@ -1386,6 +1435,14 @@ function disegnaEditorCategoria() {
       <button class="btn" id="cSave">Salva</button>
       ${e.nuova ? '' : '<button class="btn danger" id="cDel">Elimina</button>'}
     </div>`;
+
+  $('#cBody').querySelectorAll('.galleria .foto-cat img').forEach(img => {
+    img.onclick = () => apriFoto(img.src, img.alt);
+    img.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); apriFoto(img.src, img.alt); } };
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Ingrandisci fotografia');
+  });
 
   const leggiCampi = () => {
     e.name = $('#cNm').value;
@@ -1480,9 +1537,9 @@ $('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''
 $('#catBtn').onclick = () => apriEditorCategoria(null);
 
 
-/* ---------- 5. CONTATTI (Facebook e Instagram) ---------- */
+/* ---------- 5. CONTATTI (Facebook, Instagram e WhatsApp) ---------- */
 
-// Accetta un link completo oppure solo il nome utente (es. @sabrina) e controlla che sia del sito giusto
+// Accetta un link Facebook/Instagram oppure un nome utente.
 function sistemaLink(valore, sito) {
   let v = (valore || '').trim();
   if (!v) return '';
@@ -1495,14 +1552,37 @@ function sistemaLink(valore, sito) {
   } catch (e) { return ''; }
 }
 
+// Accetta un numero (anche con spazi e prefisso +39) oppure un link WhatsApp.
+function sistemaWhatsApp(valore) {
+  const v = (valore || '').trim();
+  if (!v) return '';
+  if (/^(https?:\/\/)?(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)(\/|$)/i.test(v)) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(v) ? v : 'https://' + v);
+      const host = url.hostname.replace(/^www\./, '').toLowerCase();
+      if (host === 'wa.me') {
+        const numero = url.pathname.replace(/\D/g, '');
+        return numero ? 'https://wa.me/' + numero + (url.search || '') : '';
+      }
+      if (host === 'api.whatsapp.com' || host === 'web.whatsapp.com') {
+        const numero = (url.searchParams.get('phone') || '').replace(/\D/g, '');
+        return numero ? 'https://wa.me/' + numero : '';
+      }
+    } catch (e) { return ''; }
+    return '';
+  }
+  const numero = v.replace(/[^\d]/g, '');
+  return numero.length >= 8 && numero.length <= 15 ? 'https://wa.me/' + numero : '';
+}
+
 function mostraContatti() {
-  const haLink = stato.social.fb || stato.social.ig;
+  const haLink = stato.social.fb || stato.social.ig || stato.social.wa;
   $('#contact').hidden = !stato.admin && !haLink;
-  if (stato.modificaSocial && stato.admin && $('#sF')) return;   // non ricostruire il modulo mentre scrivo
+  if (stato.modificaSocial && stato.admin && $('#sF')) return;
 
   const bottone = (link, nome) =>
     link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram');
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook') + bottone(stato.social.ig, 'Instagram') + bottone(stato.social.wa, 'WhatsApp');
 
   const zona = $('#cEd');
   if (stato.modificaSocial && stato.admin) {
@@ -1512,6 +1592,8 @@ function mostraContatti() {
         <input class="f" id="sF" value="${esc(stato.social.fb)}" placeholder="https://www.facebook.com/il.tuo.profilo">
         <label>Profilo Instagram</label>
         <input class="f" id="sI" value="${esc(stato.social.ig)}" placeholder="https://www.instagram.com/il_tuo_profilo oppure @il_tuo_profilo">
+        <label>Numero o link WhatsApp</label>
+        <input class="f" id="sW" value="${esc(stato.social.wa)}" placeholder="Es. +39 333 1234567 oppure https://wa.me/393331234567">
         <div class="acts">
           <button class="btn" id="sS">Salva</button>
           <button class="btn ghost" id="sX">Annulla</button>
@@ -1528,15 +1610,15 @@ function mostraContatti() {
 }
 
 async function salvaContatti() {
-  const scrittoFb = $('#sF').value.trim(), scrittoIg = $('#sI').value.trim();
-  const fb = sistemaLink(scrittoFb, 'facebook.com'), ig = sistemaLink(scrittoIg, 'instagram.com');
-  if ((scrittoFb && !fb) || (scrittoIg && !ig)) {
-    $('#sM').textContent = 'Controlla i link: devono essere di facebook.com e instagram.com.';
+  const scrittoFb = $('#sF').value.trim(), scrittoIg = $('#sI').value.trim(), scrittoWa = $('#sW').value.trim();
+  const fb = sistemaLink(scrittoFb, 'facebook.com'), ig = sistemaLink(scrittoIg, 'instagram.com'), wa = sistemaWhatsApp(scrittoWa);
+  if ((scrittoFb && !fb) || (scrittoIg && !ig) || (scrittoWa && !wa)) {
+    $('#sM').textContent = 'Controlla i dati: Facebook e Instagram devono avere link validi; per WhatsApp inserisci un numero con prefisso internazionale o un link wa.me.';
     return;
   }
   try {
-    await stato.db.doc('site/contacts').set({ fb, ig });
-    stato.social = { fb, ig };
+    await stato.db.doc('site/contacts').set({ fb, ig, wa });
+    stato.social = { fb, ig, wa };
     stato.modificaSocial = false;
     mostraContatti();
     avviso('Contatti salvati');
@@ -1651,7 +1733,7 @@ async function avvia() {
     db.doc('site/contacts').onSnapshot(
       d => {
         const x = (d.exists && d.data()) || {};
-        stato.social = { fb: sistemaLink(x.fb, 'facebook.com'), ig: sistemaLink(x.ig, 'instagram.com') };
+        stato.social = { fb: sistemaLink(x.fb, 'facebook.com'), ig: sistemaLink(x.ig, 'instagram.com'), wa: sistemaWhatsApp(x.wa) };
         mostraContatti();
       },
       () => avviso('Errore nel caricamento dei contatti'));
@@ -1688,7 +1770,8 @@ const firebaseConfig = {
 };
 
 // Facoltativo: l'UID del tuo utente (Firebase > Authentication > Utenti).
-// Se lo inserisci, i pulsanti di modifica compaiono solo per quell'utente.
+// Inserisci qui l’UID del tuo utente Firebase per limitare la modalità modifica al tuo account.
+// Lasciarlo vuoto permette a qualsiasi utente autenticato di vedere i comandi: non lasciarlo vuoto sul sito pubblicato.
 const UID_PROPRIETARIO = "";
 
 
