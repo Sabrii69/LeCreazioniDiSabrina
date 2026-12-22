@@ -1924,32 +1924,39 @@ function apriEditorTesti() {
       return;
     }
 
+    // Salva esattamente ciò che è scritto nei campi: anche una stringa vuota
+    // è una modifica valida e deve rimanere vuota dopo il salvataggio.
     const dati = {};
     $('#tBody').querySelectorAll('[data-k]').forEach(campo => {
-      const v = campo.value.trim();
-      dati[campo.dataset.k] = (v === TESTI_BASE[campo.dataset.k]) ? '' : v;
+      dati[campo.dataset.k] = campo.value.trim();
     });
 
     pulsante.disabled = true;
     pulsante.textContent = 'Salvataggio…';
     messaggio.textContent = 'Sto salvando i testi…';
     try {
-      // Aggiorna solo i campi dei testi, senza sovrascrivere eventuali altri dati del documento.
-      await stato.db.doc('site/texts').set(dati, { merge: true });
-      stato.testi = { ...stato.testi, ...dati };
+      // Il documento site/texts contiene esclusivamente i testi fissi del sito.
+      // Lo riscriviamo per intero per evitare che restino valori precedenti.
+      await stato.db.doc('site/texts').set(dati);
+      stato.testi = { ...dati };
       mostraTesti();
+      messaggio.textContent = 'Testi salvati correttamente.';
       $('#dTesti').close();
       avviso('Testi salvati correttamente');
     } catch (e) {
-      const dettaglio = e && (e.message || e.code);
+      console.error('Errore salvataggio testi:', e);
+      const codice = e && e.code ? ' (' + e.code + ')' : '';
+      const dettaglio = e && e.message ? e.message : 'errore non specificato';
       messaggio.textContent = !navigator.onLine
-        ? 'Connessione assente: controlla Internet e premi di nuovo “Salva testi”.'
-        : 'Salvataggio non riuscito' + (dettaglio ? ': ' + dettaglio : '.');
+        ? 'Connessione assente: controlla Internet e riprova.'
+        : 'Firebase non ha salvato i testi' + codice + ': ' + dettaglio;
+      avviso('Salvataggio non riuscito: controlla il messaggio nella finestra.');
     } finally {
       // Se la finestra è ancora aperta, consenti sempre un nuovo tentativo.
-      if ($('#tSave')) {
-        pulsante.disabled = false;
-        pulsante.textContent = 'Salva testi';
+      const ancoraPresente = $('#tSave');
+      if (ancoraPresente) {
+        ancoraPresente.disabled = false;
+        ancoraPresente.textContent = 'Salva testi';
       }
     }
   };
