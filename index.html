@@ -2136,9 +2136,20 @@ async function avvia() {
     }
 
     // Da qui il sito si aggiorna da solo ogni volta che i dati cambiano nel database
-    db.collection('cats').orderBy('created', 'asc').onSnapshot(
-      s => { stato.categorie = s.docs.map(d => ({ id: d.id, ...d.data() })); aggiornaTutto(); },
-      () => avviso('Errore nel caricamento delle categorie'));
+    // Non usare orderBy('created') su Firestore: i documenti più vecchi
+    // che non hanno il campo "created" verrebbero esclusi del tutto.
+    db.collection('cats').onSnapshot(
+      s => {
+        stato.categorie = s.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.created) || 0) - (Number(b.created) || 0));
+        aggiornaTutto();
+      },
+      e => {
+        console.error('Errore caricamento categorie:', e);
+        $('#foot').textContent = 'Non riesco a leggere le categorie da Firebase. Controlla le regole di accesso Firestore.';
+        avviso('Errore nel caricamento delle categorie: ' + (e.code || 'controlla Firebase'));
+      });
 
     db.doc('site/info').onSnapshot(
       d => { stato.descrizione = (d.exists && d.data().text) || ''; mostraDescrizione(); },
@@ -2159,7 +2170,9 @@ async function avvia() {
 
     aggiornaTutto();
   } catch (e) {
-    $('#foot').textContent = 'Contenuti non disponibili.';
+    console.error('Errore durante l’avvio del sito:', e);
+    $('#foot').textContent = 'Contenuti non disponibili: errore di collegamento a Firebase. Riprova tra poco o controlla la configurazione.';
+    avviso('Errore di collegamento a Firebase');
   }
 }
 avvia();
@@ -2379,7 +2392,11 @@ async function collega() {
 }
 
 if (firebaseConfig.apiKey.startsWith('INCOLLA')) senzaCollegamento();
-else collega().catch(e => { console.error(e); senzaCollegamento(); });
+else collega().catch(e => {
+  console.error('Collegamento Firebase non riuscito:', e);
+  senzaCollegamento();
+  el('foot').textContent = 'Firebase non raggiungibile: controlla la connessione e la configurazione del progetto.';
+});
 </script>
 </body>
 </html>
