@@ -457,13 +457,15 @@ label
 }
 #dFoto
 {
-  position:relative;
+  position:fixed;
+  inset:0;
+  margin:auto;
   box-sizing:border-box;
   width:98vw;
   max-width:1600px;
   height:96vh;
   max-height:96vh;
-  padding:54px 64px 24px;
+  padding:24px;
   border:0;
   border-radius:18px;
   background:#241b1b;
@@ -487,7 +489,7 @@ label
 {
   display:block;
   max-width:100%;
-  max-height:calc(96vh - 82px);
+  max-height:calc(96vh - 48px);
   width:auto;
   height:auto;
   object-fit:contain;
@@ -1263,13 +1265,15 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 #dFoto .foto-next { right: 18px; }
 @media (max-width: 600px) {
   #dFoto {
+    inset:0;
+    margin:auto;
     width:99vw;
     height:94vh;
     max-height:94vh;
-    padding:48px 42px 18px;
+    padding:18px;
     border-radius:12px
   }
-  #fotoGrande { max-width:100%; max-height:calc(94vh - 70px); }
+  #fotoGrande { max-width:100%; max-height:calc(94vh - 36px); }
   #dFoto .foto-nav { width:38px; height:48px; font-size:32px; }
   #dFoto .foto-prev { left:5px; }
   #dFoto .foto-next { right:5px; }
@@ -1337,10 +1341,20 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 }
 #cLinks .btn.instagram,
 #cLinks .btn.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   font-size: clamp(19px, 1.6vw, 21px) !important;
   padding: 15px 25px !important;
   line-height: 1.3 !important;
   min-height: 54px;
+}
+#cLinks .social-icon {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  display: block;
 }
 @media (max-width: 600px) {
   #about .about,
@@ -1767,6 +1781,29 @@ function menuMaxiCategoria(e) {
     </div>`;
 }
 
+// Selettore per associare in blocco più categorie come figlie della categoria corrente.
+// Le categorie già discendenti non vengono proposte, per evitare gerarchie circolari.
+function menuFigliCategoria(e) {
+  if (e.nuova) return '';
+  const discendenti = discendentiCategoria(e.id);
+  const figliAttuali = new Set(sottocategorie(e.id).map(c => c.id));
+  const opzioni = stato.categorie.filter(c =>
+    c.id !== e.id && (!discendenti.has(c.id) || figliAttuali.has(c.id))
+  );
+  return `
+    <div style="margin:18px 0;padding:14px;border:1px solid var(--line,#e5d5cf);border-radius:12px">
+      <label>Inserisci più categorie dentro questa categoria</label>
+      <p class="note">Seleziona tutte le categorie che vuoi rendere sue sottocategorie. Puoi selezionarne più di una; togli la spunta per scollegarne una.</p>
+      <div id="cChildren" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px">
+        ${opzioni.length ? opzioni.map(c => `
+          <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line,#e5d5cf);border-radius:10px;font-weight:normal">
+            <input type="checkbox" name="cChild" value="${esc(c.id)}" ${figliAttuali.has(c.id) ? 'checked' : ''}>
+            ${esc(c.name)}
+          </label>`).join('') : '<p class="note">Non ci sono altre categorie disponibili.</p>'}
+      </div>
+    </div>`;
+}
+
 // Il modulo di modifica della categoria
 function disegnaEditorCategoria() {
   const e = stato.catInModifica;
@@ -1778,6 +1815,7 @@ function disegnaEditorCategoria() {
     <label>Nome</label>
     <input class="f" id="cNm" value="${esc(e.name)}" placeholder="es. Amigurumi">
     ${menuMaxiCategoria(e)}
+    ${menuFigliCategoria(e)}
     <label>Testo</label>
     <textarea class="f" id="cTx" rows="4" placeholder="Descrivi questa sezione…">${esc(e.text)}</textarea>
     <label>Fotografie della categoria</label>
@@ -1814,6 +1852,7 @@ function disegnaEditorCategoria() {
     e.text = $('#cTx').value;
     e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
     e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
+    e.children = [...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value);
   };
 
   $('#cx').onclick = () => $('#dCat').close();
@@ -1844,8 +1883,22 @@ function disegnaEditorCategoria() {
     $('#cSave').disabled = true;
     try {
       await stato.db.doc('cats/' + id).set(dati);
+
+      // Aggiorna in blocco i collegamenti padre-figlio selezionati nell'editor.
+      if (!nuova) {
+        const figliSelezionati = new Set([...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value));
+        const discendenti = discendentiCategoria(id);
+        const candidati = stato.categorie.filter(c => c.id !== id && (!discendenti.has(c.id) || sottocategorie(id).some(f => f.id === c.id)));
+        await Promise.all(candidati.map(async figlio => {
+          const genitori = genitoriCategoria(figlio).filter(pid => pid !== id);
+          if (figliSelezionati.has(figlio.id)) genitori.push(id);
+          const parents = [...new Set(genitori)];
+          const parent = parents[0] || '';
+          await stato.db.doc('cats/' + figlio.id).set({ ...figlio, parents, parent });
+        }));
+      }
       $('#dCat').close();
-      avviso('Categoria salvata');
+      avviso('Categoria e sottocategorie salvate');
     } catch (err) {
       $('#cM').textContent = 'Errore: ' + (err.message || err.code);
       $('#cSave').disabled = false;
@@ -1900,6 +1953,7 @@ function leggiCampiEditorCategoria(e) {
   if ($('#cTx')) e.text = $('#cTx').value;
   e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
   e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
+  e.children = [...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value);
 }
 $('#fCatG').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
 $('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
@@ -1949,9 +2003,11 @@ function mostraContatti() {
   $('#contact').hidden = !stato.admin && !haLink;
   if (stato.modificaSocial && stato.admin && $('#sF')) return;
 
-  const bottone = (link, nome, classe = '') =>
-    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
+  const iconeInstagram = '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.8" cy="6.5" r="1.2" fill="currentColor"/></svg>';
+  const iconaWhatsApp = '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L3 20l1.3-5A8.1 8.1 0 1 1 20.2 11.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.8c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.7 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.7-.5.5-1.3.7-2 .5-1-.2-2.2-.8-3.5-1.9-1.6-1.4-2.7-3.1-3-4.1-.3-1 .1-1.9.7-2.6Z" fill="currentColor"/></svg>';
+  const bottone = (link, nome, classe = '', icona = '') =>
+    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${icona}${nome}</a>` : '';
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram', iconaInstagram) + bottone(stato.social.wa, 'WhatsApp', 'whatsapp', iconaWhatsApp);
 
   const zona = $('#cEd');
   if (stato.modificaSocial && stato.admin) {
