@@ -1355,7 +1355,32 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
     min-height: 52px;
   }
 }
+/* X di chiusura più vicina al bordo destro */
+#dView .dl {
+  position: relative;
+}
 
+#dView .dl > #vx {
+  position: absolute;
+  top: 18px;
+  right: 12px;
+  float: none;
+  z-index: 10;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+
+/* Adattamento per smartphone */
+@media (max-width: 600px) {
+  #dView .dl > #vx {
+    top: 12px;
+    right: 8px;
+    width: 42px;
+    height: 42px;
+  }
+}
 </style>
 </head>
 
@@ -1667,7 +1692,7 @@ function apriCategoria(id) {
     ${padre ? '<button class="btn ghost" id="cBk">← Indietro</button>' : ''}
     <h2 style="margin-top:8px">${esc(cat.name)}</h2>
     ${cat.text ? `<p style="white-space:pre-wrap">${esc(cat.text)}</p>` : ''}
-    ${foto.length ? `<h3 style="margin:22px 0 10px">Fotografie</h3><div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}" tabindex="0" role="button" aria-label="Ingrandisci fotografia ${i + 1}"></div>`).join('')}</div>` : ''}
+${foto.length ? `<div class="galleria">${foto.map((fotoId, i) => `<div class="foto-cat"><img src="${urlImmagine(fotoId)}" alt="Fotografia ${i + 1} di ${esc(cat.name)}" tabindex="0" role="button" aria-label="Ingrandisci fotografia ${i + 1}"></div>`).join('')}</div>` : ''}
     ${figli.length || puoAggiungere ? '<h3 style="margin:18px 0 10px">' + esc(testo('sottocategorie')) + '</h3>' : ''}
     ${puoAggiungere ? `
       <div style="display:flex;gap:8px;margin-bottom:12px">
