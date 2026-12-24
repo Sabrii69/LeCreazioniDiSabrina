@@ -1317,8 +1317,9 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 
 
 
-/* Testo introduttivo e pulsanti social più grandi su PC e smartphone */
-#about .about {
+/* Stessa grandezza per descrizione iniziale e frase dei contatti, su PC e smartphone */
+#about .about,
+#contact .note {
   font-size: clamp(21px, 2.4vw, 27px) !important;
   line-height: 1.5 !important;
 }
@@ -1330,7 +1331,8 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
   min-height: 54px;
 }
 @media (max-width: 600px) {
-  #about .about {
+  #about .about,
+  #contact .note {
     font-size: 21px !important;
     line-height: 1.5 !important;
   }
