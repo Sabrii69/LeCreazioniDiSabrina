@@ -533,6 +533,10 @@ label
     top: 7px;
     right: 8px;
   }
+    .ct-contenuto h3 {
+    white-space: nowrap;
+    font-size: clamp(17px, 4.5vw, 22px);
+  }
 }
 
 /* Il visualizzatore deve comparire soltanto quando viene aperto: evita
@@ -1738,7 +1742,10 @@ function htmlQuadrotto(c) {
   const n = sottocategorie(c.id).length;
   return `
     <div class="ct" data-id="${esc(c.id)}" role="button" tabindex="0" aria-label="Apri ${esc(c.name)}">
-      <div><h3>${esc(c.name)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ''}</div>
+      <div class="ct-contenuto">
+        <h3>${esc(c.name)}</h3>
+        ${c.text ? `<p>${esc(c.text)}</p>` : ''}
+      </div>
       ${n ? `<small>${n} ${n > 1 ? 'sottocategorie' : 'sottocategoria'}</small>` : ''}
     </div>`;
 }
