@@ -457,15 +457,13 @@ label
 }
 #dFoto
 {
-  position:fixed;
-  inset:0;
-  margin:auto;
+  position:relative;
   box-sizing:border-box;
   width:98vw;
   max-width:1600px;
   height:96vh;
   max-height:96vh;
-  padding:24px;
+  padding:54px 64px 24px;
   border:0;
   border-radius:18px;
   background:#241b1b;
@@ -489,7 +487,7 @@ label
 {
   display:block;
   max-width:100%;
-  max-height:calc(96vh - 48px);
+  max-height:calc(96vh - 82px);
   width:auto;
   height:auto;
   object-fit:contain;
@@ -1265,15 +1263,13 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 #dFoto .foto-next { right: 18px; }
 @media (max-width: 600px) {
   #dFoto {
-    inset:0;
-    margin:auto;
     width:99vw;
     height:94vh;
     max-height:94vh;
-    padding:18px;
+    padding:48px 42px 18px;
     border-radius:12px
   }
-  #fotoGrande { max-width:100%; max-height:calc(94vh - 36px); }
+  #fotoGrande { max-width:100%; max-height:calc(94vh - 70px); }
   #dFoto .foto-nav { width:38px; height:48px; font-size:32px; }
   #dFoto .foto-prev { left:5px; }
   #dFoto .foto-next { right:5px; }
@@ -1341,20 +1337,10 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 }
 #cLinks .btn.instagram,
 #cLinks .btn.whatsapp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   font-size: clamp(19px, 1.6vw, 21px) !important;
   padding: 15px 25px !important;
   line-height: 1.3 !important;
   min-height: 54px;
-}
-#cLinks .social-icon {
-  width: 25px;
-  height: 25px;
-  flex: 0 0 25px;
-  display: block;
 }
 @media (max-width: 600px) {
   #about .about,
@@ -1465,8 +1451,7 @@ window.__blobs = {};   // immagini caricate: codice dell'immagine -> dati dell'i
   const attesa = new Promise(ok => consegna = ok);
   window.__fbResolve = consegna;                       // lo chiama lo Script C quando è pronto
   window.claude = { use: nome => attesa.then(api => api.use(nome)) };
-  // La connessione viene completata dallo Script C, anche in caso di errore.
-  // Evitiamo un timeout che potrebbe bloccare definitivamente Firebase se il caricamento è lento.
+  setTimeout(() => consegna({ use: async () => null }), 15000);   // se dopo 15 secondi non è arrivato, il sito resta vuoto
 })();
 </script>
 
@@ -1964,11 +1949,9 @@ function mostraContatti() {
   $('#contact').hidden = !stato.admin && !haLink;
   if (stato.modificaSocial && stato.admin && $('#sF')) return;
 
-  const iconeInstagram = '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.8" cy="6.5" r="1.2" fill="currentColor"/></svg>';
-  const iconaWhatsApp = '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L3 20l1.3-5A8.1 8.1 0 1 1 20.2 11.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.8c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.7 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.7-.5.5-1.3.7-2 .5-1-.2-2.2-.8-3.5-1.9-1.6-1.4-2.7-3.1-3-4.1-.3-1 .1-1.9.7-2.6Z" fill="currentColor"/></svg>';
-  const bottone = (link, nome, classe = '', icona = '') =>
-    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${icona}${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram', iconaInstagram) + bottone(stato.social.wa, 'WhatsApp', 'whatsapp', iconaWhatsApp);
+  const bottone = (link, nome, classe = '') =>
+    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
+  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
 
   const zona = $('#cEd');
   if (stato.modificaSocial && stato.admin) {
@@ -2137,22 +2120,13 @@ async function avvia() {
     }
 
     // Da qui il sito si aggiorna da solo ogni volta che i dati cambiano nel database
-    db.collection('cats').onSnapshot(
-      s => {
-        stato.categorie = s.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (Number(a.created) || 0) - (Number(b.created) || 0));
-        aggiornaTutto();
-      },
-      e => {
-        console.error('Errore caricamento categorie:', e);
-        $('#foot').textContent = 'Non riesco a leggere le categorie da Firebase. Controlla le regole di accesso Firestore.';
-        avviso('Errore categorie: ' + (e.code || e.message || 'controlla Firebase'));
-      });
+    db.collection('cats').orderBy('created', 'asc').onSnapshot(
+      s => { stato.categorie = s.docs.map(d => ({ id: d.id, ...d.data() })); aggiornaTutto(); },
+      () => avviso('Errore nel caricamento delle categorie'));
 
     db.doc('site/info').onSnapshot(
       d => { stato.descrizione = (d.exists && d.data().text) || ''; mostraDescrizione(); },
-      e => { console.error('Errore caricamento descrizione:', e); avviso('Errore descrizione: ' + (e.code || 'controlla Firestore')); });
+      () => avviso('Errore nel caricamento della descrizione'));
 
     db.doc('site/contacts').onSnapshot(
       d => {
@@ -2160,18 +2134,16 @@ async function avvia() {
         stato.social = { fb: sistemaLink(x.fb, 'facebook.com'), ig: sistemaLink(x.ig, 'instagram.com'), wa: sistemaWhatsApp(x.wa) };
         mostraContatti();
       },
-      e => { console.error('Errore caricamento contatti:', e); avviso('Errore contatti: ' + (e.code || 'controlla Firestore')); });
+      () => avviso('Errore nel caricamento dei contatti'));
 
     db.doc('site/texts').onSnapshot(
       d => { stato.testi = (d.exists && d.data()) || {}; mostraTesti(); },
-      e => { console.error('Errore caricamento testi:', e); avviso('Errore testi: ' + (e.code || 'controlla Firestore')); });
+      () => avviso('Errore nel caricamento dei testi'));
 
 
     aggiornaTutto();
   } catch (e) {
-    console.error('Errore durante l’avvio del sito:', e);
-    $('#foot').textContent = 'Non riesco ad avviare il sito: controlla la connessione a Firebase e ricarica la pagina.';
-    avviso('Errore di avvio: ' + (e.code || e.message || 'controlla la console'));
+    $('#foot').textContent = 'Contenuti non disponibili.';
   }
 }
 avvia();
@@ -2262,11 +2234,7 @@ function seguiImmagini(firestore, fdb) {
       else window.__blobs[c.doc.id] = c.doc.data().data;
     });
     if (window.aggiornaTutto) window.aggiornaTutto();
-  }, e => {
-    console.error('Errore caricamento immagini:', e);
-    const piede = document.getElementById('foot');
-    if (piede) piede.textContent = 'Le fotografie non sono disponibili: controlla le regole di accesso alla raccolta blobs in Firestore.';
-  });
+  }, () => {});
 }
 
 const leggiComeTesto = blob => new Promise((ok, ko) => {
