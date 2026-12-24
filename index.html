@@ -1218,6 +1218,25 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 }
 
 /* Colori dedicati ai pulsanti dei social */
+  /* ===== ICONE DEI SOCIAL ===== */
+#cLinks .btn.social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+#cLinks .btn.social svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+}
+
+#cLinks .btn.social span {
+  display: inline-block;
+}
 #cLinks .btn.facebook {
   background: #1877F2 !important;
   border-color: #1464CC !important;
@@ -1972,37 +1991,99 @@ function sistemaWhatsApp(valore) {
 function mostraContatti() {
   const haLink = stato.social.fb || stato.social.ig || stato.social.wa;
   $('#contact').hidden = !stato.admin && !haLink;
+
   if (stato.modificaSocial && stato.admin && $('#sF')) return;
 
+  // Icone SVG dei social
+  const icone = {
+    facebook: `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor"
+          d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z"/>
+      </svg>`,
+
+    instagram: `
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>`,
+
+    whatsapp: `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor"
+          d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L.1 24l6.3-1.6a11.9 11.9 0 0 0 5.6 1.4h.1c6.6 0 11.9-5.3 11.9-11.9a11.9 11.9 0 0 0-3.5-8.4zM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4a9.9 9.9 0 1 1 8.4 4.6zm5.4-7.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.2-.2.3-.8.9-1 1.1-.1.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.1-.3 0-.4.2-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.2.3-1 1-1 2.5s1.1 2.9 1.3 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/>
+      </svg>`
+  };
+
+  // Crea i pulsanti con icona e testo
   const bottone = (link, nome, classe = '') =>
-    link ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${nome}</a>` : '';
-  $('#cLinks').innerHTML = bottone(stato.social.fb, 'Facebook', 'facebook') + bottone(stato.social.ig, 'Instagram', 'instagram') + bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
+    link
+      ? `<a class="btn social ${classe}"
+            href="${esc(link)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="${nome}">
+            ${icone[classe] || ''}
+            <span>${nome}</span>
+         </a>`
+      : '';
+
+  $('#cLinks').innerHTML =
+    bottone(stato.social.fb, 'Facebook', 'facebook') +
+    bottone(stato.social.ig, 'Instagram', 'instagram') +
+    bottone(stato.social.wa, 'WhatsApp', 'whatsapp');
 
   const zona = $('#cEd');
+
   if (stato.modificaSocial && stato.admin) {
     zona.innerHTML = `
       <div style="max-width:460px">
         <label>Profilo Facebook</label>
-        <input class="f" id="sF" value="${esc(stato.social.fb)}" placeholder="https://www.facebook.com/il.tuo.profilo">
+        <input class="f" id="sF" value="${esc(stato.social.fb)}"
+          placeholder="https://www.facebook.com/il.tuo.profilo">
+
         <label>Profilo Instagram</label>
-        <input class="f" id="sI" value="${esc(stato.social.ig)}" placeholder="https://www.instagram.com/il_tuo_profilo oppure @il_tuo_profilo">
+        <input class="f" id="sI" value="${esc(stato.social.ig)}"
+          placeholder="https://www.instagram.com/il_tuo_profilo oppure @il_tuo_profilo">
+
         <label>Numero o link WhatsApp</label>
-        <input class="f" id="sW" value="${esc(stato.social.wa)}" placeholder="Es. +39 333 1234567 oppure https://wa.me/393331234567">
+        <input class="f" id="sW" value="${esc(stato.social.wa)}"
+          placeholder="Es. +39 333 1234567 oppure https://wa.me/393331234567">
+
         <div class="acts">
           <button class="btn" id="sS">Salva</button>
           <button class="btn ghost" id="sX">Annulla</button>
         </div>
+
         <p class="note" id="sM"></p>
       </div>`;
+
     $('#sS').onclick = salvaContatti;
-    $('#sX').onclick = () => { stato.modificaSocial = false; mostraContatti(); };
+    $('#sX').onclick = () => {
+      stato.modificaSocial = false;
+      mostraContatti();
+    };
+
     return;
   }
-  zona.innerHTML = stato.admin
-    ? `<button class="btn ghost" id="sE">${haLink ? 'Modifica contatti' : '+ Aggiungi i tuoi profili'}</button>` : '';
-  if (stato.admin) $('#sE').onclick = () => { stato.modificaSocial = true; mostraContatti(); };
-}
 
+  zona.innerHTML = stato.admin
+    ? `<button class="btn ghost" id="sE">
+        ${haLink ? 'Modifica contatti' : '+ Aggiungi i tuoi profili'}
+       </button>`
+    : '';
+
+  if (stato.admin) {
+    $('#sE').onclick = () => {
+      stato.modificaSocial = true;
+      mostraContatti();
+    };
+  }
+}
 async function salvaContatti() {
   const scrittoFb = $('#sF').value.trim(), scrittoIg = $('#sI').value.trim(), scrittoWa = $('#sW').value.trim();
   const fb = sistemaLink(scrittoFb, 'facebook.com'), ig = sistemaLink(scrittoIg, 'instagram.com'), wa = sistemaWhatsApp(scrittoWa);
