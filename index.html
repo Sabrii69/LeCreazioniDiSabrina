@@ -1465,7 +1465,8 @@ window.__blobs = {};   // immagini caricate: codice dell'immagine -> dati dell'i
   const attesa = new Promise(ok => consegna = ok);
   window.__fbResolve = consegna;                       // lo chiama lo Script C quando è pronto
   window.claude = { use: nome => attesa.then(api => api.use(nome)) };
-  setTimeout(() => consegna({ use: async () => null }), 15000);   // se dopo 15 secondi non è arrivato, il sito resta vuoto
+  // La connessione viene completata dallo Script C, anche in caso di errore.
+  // Evitiamo un timeout che potrebbe bloccare definitivamente Firebase se il caricamento è lento.
 })();
 </script>
 
@@ -2136,13 +2137,22 @@ async function avvia() {
     }
 
     // Da qui il sito si aggiorna da solo ogni volta che i dati cambiano nel database
-    db.collection('cats').orderBy('created', 'asc').onSnapshot(
-      s => { stato.categorie = s.docs.map(d => ({ id: d.id, ...d.data() })); aggiornaTutto(); },
-      () => avviso('Errore nel caricamento delle categorie'));
+    db.collection('cats').onSnapshot(
+      s => {
+        stato.categorie = s.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.created) || 0) - (Number(b.created) || 0));
+        aggiornaTutto();
+      },
+      e => {
+        console.error('Errore caricamento categorie:', e);
+        $('#foot').textContent = 'Non riesco a leggere le categorie da Firebase. Controlla le regole di accesso Firestore.';
+        avviso('Errore categorie: ' + (e.code || e.message || 'controlla Firebase'));
+      });
 
     db.doc('site/info').onSnapshot(
       d => { stato.descrizione = (d.exists && d.data().text) || ''; mostraDescrizione(); },
-      () => avviso('Errore nel caricamento della descrizione'));
+      e => { console.error('Errore caricamento descrizione:', e); avviso('Errore descrizione: ' + (e.code || 'controlla Firestore')); });
 
     db.doc('site/contacts').onSnapshot(
       d => {
@@ -2150,16 +2160,18 @@ async function avvia() {
         stato.social = { fb: sistemaLink(x.fb, 'facebook.com'), ig: sistemaLink(x.ig, 'instagram.com'), wa: sistemaWhatsApp(x.wa) };
         mostraContatti();
       },
-      () => avviso('Errore nel caricamento dei contatti'));
+      e => { console.error('Errore caricamento contatti:', e); avviso('Errore contatti: ' + (e.code || 'controlla Firestore')); });
 
     db.doc('site/texts').onSnapshot(
       d => { stato.testi = (d.exists && d.data()) || {}; mostraTesti(); },
-      () => avviso('Errore nel caricamento dei testi'));
+      e => { console.error('Errore caricamento testi:', e); avviso('Errore testi: ' + (e.code || 'controlla Firestore')); });
 
 
     aggiornaTutto();
   } catch (e) {
-    $('#foot').textContent = 'Contenuti non disponibili.';
+    console.error('Errore durante l’avvio del sito:', e);
+    $('#foot').textContent = 'Non riesco ad avviare il sito: controlla la connessione a Firebase e ricarica la pagina.';
+    avviso('Errore di avvio: ' + (e.code || e.message || 'controlla la console'));
   }
 }
 avvia();
@@ -2250,7 +2262,11 @@ function seguiImmagini(firestore, fdb) {
       else window.__blobs[c.doc.id] = c.doc.data().data;
     });
     if (window.aggiornaTutto) window.aggiornaTutto();
-  }, () => {});
+  }, e => {
+    console.error('Errore caricamento immagini:', e);
+    const piede = document.getElementById('foot');
+    if (piede) piede.textContent = 'Le fotografie non sono disponibili: controlla le regole di accesso alla raccolta blobs in Firestore.';
+  });
 }
 
 const leggiComeTesto = blob => new Promise((ok, ko) => {
