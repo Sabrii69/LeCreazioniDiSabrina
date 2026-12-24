@@ -1409,7 +1409,7 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
     <div id="cEd"></div>
   </section>
 
-  <footer id="foot"><span id="tPie"></span></footer>
+  <footer id="foot"><span id="tPie">Showroom non commerciale: i lavori non sono in vendita.</span></footer>
 </div>
 
 <!-- Lucchetto in basso a destra: apre l'accesso riservato -->
@@ -1674,7 +1674,7 @@ function apriCategoria(id) {
   const padre = stato.categorie.find(c => c.id === genitori[0]);
   const figli = sottocategorie(id);
   const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))];
-  const puoAggiungere = stato.admin;   // ogni categoria può contenere altre sottocategorie
+  const puoAggiungere = stato.admin && !padre;   // si aggiungono sottocategorie solo dentro le maxi categorie
 
   $('#vBody').innerHTML = `
     <button class="x" id="vx">✕</button>
@@ -1781,26 +1781,6 @@ function menuMaxiCategoria(e) {
     </div>`;
 }
 
-// Selezione multipla delle categorie figlie da raccogliere sotto questa categoria.
-function menuFigliCategoria(e) {
-  if (e.nuova) return '';
-  const figliAttuali = new Set(sottocategorie(e.id).map(c => c.id));
-  const discendenti = discendentiCategoria(e.id);
-  const opzioni = stato.categorie.filter(c =>
-    c.id !== e.id && (figliAttuali.has(c.id) || !discendenti.has(c.id))
-  );
-  return `
-    <label>Categorie da inserire dentro questa categoria</label>
-    <p class="note">Seleziona tutte le categorie che vuoi raccogliere qui. Puoi togliere la spunta per scollegarle. Le categorie selezionate diventano sottocategorie e possono a loro volta contenerne altre.</p>
-    <div id="cChildren" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 16px">
-      ${opzioni.length ? opzioni.map(c => `
-        <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line,#e5d5cf);border-radius:10px;font-weight:normal">
-          <input type="checkbox" name="cChild" value="${esc(c.id)}" ${figliAttuali.has(c.id) ? 'checked' : ''}>
-          ${esc(c.name)}
-        </label>`).join('') : '<p class="note">Non ci sono altre categorie disponibili.</p>'}
-    </div>`;
-}
-
 // Il modulo di modifica della categoria
 function disegnaEditorCategoria() {
   const e = stato.catInModifica;
@@ -1812,7 +1792,6 @@ function disegnaEditorCategoria() {
     <label>Nome</label>
     <input class="f" id="cNm" value="${esc(e.name)}" placeholder="es. Amigurumi">
     ${menuMaxiCategoria(e)}
-    ${menuFigliCategoria(e)}
     <label>Testo</label>
     <textarea class="f" id="cTx" rows="4" placeholder="Descrivi questa sezione…">${esc(e.text)}</textarea>
     <label>Fotografie della categoria</label>
@@ -1849,7 +1828,6 @@ function disegnaEditorCategoria() {
     e.text = $('#cTx').value;
     e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
     e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
-    e.children = [...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value);
   };
 
   $('#cx').onclick = () => $('#dCat').close();
@@ -1873,31 +1851,13 @@ function disegnaEditorCategoria() {
     leggiCampi();
     if (!e.name.trim()) { $('#cM').textContent = 'Inserisci un nome.'; return; }
     e.images = [...new Set([...(e.images || []), e.img].filter(idImmagineValido))];
-    const { nuova, id, children, ...dati } = e;
+    const { nuova, id, ...dati } = e;
     dati.name = dati.name.trim();
     dati.parents = [...new Set((dati.parents || (dati.parent ? [dati.parent] : [])).filter(pid => pid && pid !== id))];
     dati.parent = dati.parents[0] || '';
     $('#cSave').disabled = true;
     try {
-      const figliSelezionati = new Set(Array.isArray(children) ? children : sottocategorie(id).map(c => c.id));
-      // Salva la categoria principale e aggiorna i collegamenti di tutti i figli
-      // senza duplicare documenti, fotografie o descrizioni.
-      const scritture = [stato.db.doc('cats/' + id).set(dati)];
-      for (const figlio of stato.categorie) {
-        if (figlio.id === id) continue;
-        const genitori = genitoriCategoria(figlio);
-        const eraFiglio = genitori.includes(id);
-        const diventaFiglio = figliSelezionati.has(figlio.id);
-        if (eraFiglio === diventaFiglio) continue;
-        const nuoviGenitori = diventaFiglio
-          ? [...new Set([...genitori, id])]
-          : genitori.filter(pid => pid !== id);
-        const { id: idFiglio, ...datiFiglio } = figlio;
-        datiFiglio.parents = nuoviGenitori;
-        datiFiglio.parent = nuoviGenitori[0] || '';
-        scritture.push(stato.db.doc('cats/' + idFiglio).set(datiFiglio));
-      }
-      await Promise.all(scritture);
+      await stato.db.doc('cats/' + id).set(dati);
       $('#dCat').close();
       avviso('Categoria salvata');
     } catch (err) {
@@ -1954,7 +1914,6 @@ function leggiCampiEditorCategoria(e) {
   if ($('#cTx')) e.text = $('#cTx').value;
   e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
   e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
-  e.children = [...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value);
 }
 $('#fCatG').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
 $('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
