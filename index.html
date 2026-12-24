@@ -1739,7 +1739,10 @@ function htmlQuadrotto(c) {
   return `
     <div class="ct" data-id="${esc(c.id)}" role="button" tabindex="0" aria-label="Apri ${esc(c.name)}">
       <div class="ct-contenuto">
-        <h3>${esc(c.name)}</h3>
+       <h3>
+  ${esc(c.name)}
+  ${c.name.toLowerCase() === 'accessori' ? ' 👜' : ''}
+</h3>
         ${c.text ? `<p>${esc(c.text)}</p>` : ''}
       </div>
       ${n ? `<small>${n} ${n > 1 ? 'sottocategorie' : 'sottocategoria'}</small>` : ''}
