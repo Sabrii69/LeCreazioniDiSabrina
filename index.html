@@ -1282,12 +1282,15 @@ footer { font-size: 14px !important; line-height: 1.5 !important; }
 
 /* Finestra categoria: dimensioni compatte e comandi di scorrimento in alto e in basso */
 #dView {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(900px, 96vw);
   max-width: 96vw;
-  max-height: 90vh;
+  max-height: min(90vh, 90dvh);
   border-radius: 18px;
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 #dView .dl {
   max-height: 90vh;
@@ -1647,8 +1650,28 @@ function apriCategoria(id) {
       $('#qSub').onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
     }
   }
-  if (!$('#dView').open) $('#dView').showModal();
+  if (!$('#dView').open) {
+    // Conserva la posizione della pagina sottostante: su alcuni browser mobili
+    // il focus automatico della finestra può spostare la visuale verso l'alto.
+    const posizionePagina = window.scrollY;
+    const finestra = $('#dView');
+    finestra.setAttribute('tabindex', '-1');
+    finestra.showModal();
+    requestAnimationFrame(() => {
+      finestra.focus({ preventScroll: true });
+      if (Math.abs(window.scrollY - posizionePagina) > 1) {
+        window.scrollTo({ top: posizionePagina, left: 0, behavior: 'instant' });
+      }
+    });
+  }
 }
+
+
+// Mantiene la pagina nella stessa posizione anche dopo la chiusura della categoria.
+$('#dView').addEventListener('close', () => {
+  const y = window.scrollY;
+  requestAnimationFrame(() => window.scrollTo({ top: y, left: 0, behavior: 'instant' }));
+});
 
 // Apre la finestra per creare (cat vuoto) o modificare una categoria
 function apriEditorCategoria(cat, idPadre) {
