@@ -657,10 +657,22 @@ footer
     border:2px solid var(--pink-button);
     color:#713047
   }
-  .ct:hover,.ct:focus-visible
+  .ct:hover
   {
     background:#F8C8DC;
     border-color:var(--pink-button-hover)
+  }
+  /* Il focus da tastiera mantiene un contorno, senza lasciare il rosa hover dopo il tocco */
+  .ct:focus-visible
+  {
+    outline:3px solid #8E244F;
+    outline-offset:3px;
+  }
+  .ct:focus:not(:focus-visible)
+  {
+    background:var(--pink-soft);
+    border-color:var(--pink-button);
+    outline:none;
   }
   .ct::after
   {
@@ -1591,12 +1603,27 @@ $('#dFoto').addEventListener('keydown', e => {
 /* ---------- 4. CATEGORIE ---------- */
 /* Ogni categoria ha: id, name, text, img (copertina), images (galleria di ID immagini), parent */
 
-// Categorie principali: quelle senza "parent" (o con un parent che non esiste più)
-const categoriePrincipali = () =>
-  stato.categorie.filter(c => !c.parent || !stato.categorie.some(p => p.id === c.parent));
+// Relazioni gerarchiche: una categoria può appartenere a più categorie contenitrici.
+// Compatibilità: legge anche il vecchio campo singolo "parent" dei dati già salvati.
+const genitoriCategoria = c => {
+  const elenco = Array.isArray(c.parents) ? c.parents : (c.parent ? [c.parent] : []);
+  return [...new Set(elenco)].filter(id => id !== c.id && stato.categorie.some(p => p.id === id));
+};
 
-// Sottocategorie di una maxi categoria
-const sottocategorie = id => stato.categorie.filter(c => c.parent === id);
+// Categorie principali: quelle che non sono contenute in nessun'altra categoria.
+const categoriePrincipali = () =>
+  stato.categorie.filter(c => genitoriCategoria(c).length === 0);
+
+// Sottocategorie di una categoria (anche se condivise con altri contenitori).
+const sottocategorie = id => stato.categorie.filter(c => genitoriCategoria(c).includes(id));
+
+// Restituisce tutti i discendenti, per impedire collegamenti circolari.
+function discendentiCategoria(id, visitati = new Set()) {
+  if (visitati.has(id)) return visitati;
+  visitati.add(id);
+  sottocategorie(id).forEach(figlio => discendentiCategoria(figlio.id, visitati));
+  return visitati;
+}
 
 // Una categoria è una voce testuale selezionabile, senza fotografie.
 function htmlQuadrotto(c) {
@@ -1619,14 +1646,18 @@ function mostraCategorie() {
     return;
   }
   griglia.innerHTML = categoriePrincipali().map(htmlQuadrotto).join('');
-  griglia.querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
+  griglia.querySelectorAll('.ct').forEach(q => q.onclick = () => {
+    q.blur(); // evita che il pulsante resti evidenziato dopo il tocco/click
+    apriCategoria(q.dataset.id);
+  });
 }
 
 // La finestra con la scheda di una categoria (immagine, testo, sottocategorie)
 function apriCategoria(id) {
   const cat = stato.categorie.find(c => c.id === id);
   if (!cat) return;
-  const padre = stato.categorie.find(c => c.id === cat.parent);
+  const genitori = genitoriCategoria(cat);
+  const padre = stato.categorie.find(c => c.id === genitori[0]);
   const figli = sottocategorie(id);
   const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))];
   const puoAggiungere = stato.admin && !padre;   // si aggiungono sottocategorie solo dentro le maxi categorie
@@ -1654,7 +1685,10 @@ function apriCategoria(id) {
     img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apriFoto(img.src, img.alt, elencoVista, i); } };
   });
   if (padre) $('#cBk').onclick = () => apriCategoria(padre.id);
-  $('#vBody').querySelectorAll('.ct').forEach(q => q.onclick = () => apriCategoria(q.dataset.id));
+  $('#vBody').querySelectorAll('.ct').forEach(q => q.onclick = () => {
+    q.blur();
+    apriCategoria(q.dataset.id);
+  });
 
   if (stato.admin) {
     $('#cEdit').onclick = () => { $('#dView').close(); apriEditorCategoria(cat); };
@@ -1664,7 +1698,7 @@ function apriCategoria(id) {
         if (!nome) return;
         $('#qAdd').disabled = true;
         const nuovoId = 'c' + Date.now().toString(36);
-        const dati = { name: nome, text: '', img: '', images: [], parent: id, created: Date.now() };
+        const dati = { name: nome, text: '', img: '', images: [], parent: id, parents: [id], created: Date.now() };
         try {
           await stato.db.doc('cats/' + nuovoId).set(dati);
           if (!stato.categorie.some(c => c.id === nuovoId)) stato.categorie.push({ id: nuovoId, ...dati });
@@ -1698,6 +1732,11 @@ function apriCategoria(id) {
 
 // Mantiene la pagina nella stessa posizione anche dopo la chiusura della categoria.
 $('#dView').addEventListener('close', () => {
+  // Rimuove l'evidenziazione residua dalla categoria appena aperta.
+  const elementoAttivo = document.activeElement;
+  if (elementoAttivo && elementoAttivo.classList && elementoAttivo.classList.contains('ct')) {
+    elementoAttivo.blur();
+  }
   const y = window.scrollY;
   requestAnimationFrame(() => window.scrollTo({ top: y, left: 0, behavior: 'instant' }));
 });
@@ -1706,22 +1745,26 @@ $('#dView').addEventListener('close', () => {
 function apriEditorCategoria(cat, idPadre) {
   stato.catInModifica = cat
     ? { ...cat }
-    : { id: 'c' + Date.now().toString(36), name: '', text: '', img: '', images: [], parent: idPadre || '', created: Date.now(), nuova: true };
+    : { id: 'c' + Date.now().toString(36), name: '', text: '', img: '', images: [], parent: idPadre || '', parents: idPadre ? [idPadre] : [], created: Date.now(), nuova: true };
   disegnaEditorCategoria();
   $('#dCat').showModal();
 }
 
-// Il menu "Dentro la maxi categoria"
+// Selettore multiplo: una categoria può essere inserita in più contenitori.
 function menuMaxiCategoria(e) {
-  if (!e.nuova && sottocategorie(e.id).length)
-    return '<p class="note">Questa è una maxi categoria: contiene delle sottocategorie, quindi non può stare dentro un’altra.</p>';
-  const opzioni = categoriePrincipali().filter(c => c.id !== e.id);
+  const selezionati = new Set(Array.isArray(e.parents) ? e.parents : (e.parent ? [e.parent] : []));
+  const discendenti = e.nuova ? new Set() : discendentiCategoria(e.id);
+  const opzioni = stato.categorie.filter(c => c.id !== e.id && !discendenti.has(c.id));
   return `
-    <label>Dentro la maxi categoria</label>
-    <select class="f" id="cPar">
-      <option value="">— nessuna (categoria principale) —</option>
-      ${opzioni.map(c => `<option value="${esc(c.id)}" ${c.id === e.parent ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
-    </select>`;
+    <label>Inserisci questa categoria dentro (puoi sceglierne più di una)</label>
+    <p class="note">Se non selezioni nessuna voce, la categoria resterà principale. Puoi scegliere più contenitori: la stessa categoria comparirà in ciascuno, senza duplicare foto e descrizione.</p>
+    <div id="cParents" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 16px">
+      ${opzioni.length ? opzioni.map(c => `
+        <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line,#e5d5cf);border-radius:10px;font-weight:normal">
+          <input type="checkbox" name="cParent" value="${esc(c.id)}" ${selezionati.has(c.id) ? 'checked' : ''}>
+          ${esc(c.name)}
+        </label>`).join('') : '<p class="note">Non ci sono altre categorie disponibili.</p>'}
+    </div>`;
 }
 
 // Il modulo di modifica della categoria
@@ -1769,7 +1812,8 @@ function disegnaEditorCategoria() {
   const leggiCampi = () => {
     e.name = $('#cNm').value;
     e.text = $('#cTx').value;
-    if ($('#cPar')) e.parent = $('#cPar').value;
+    e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
+    e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
   };
 
   $('#cx').onclick = () => $('#dCat').close();
@@ -1795,6 +1839,8 @@ function disegnaEditorCategoria() {
     e.images = [...new Set([...(e.images || []), e.img].filter(idImmagineValido))];
     const { nuova, id, ...dati } = e;
     dati.name = dati.name.trim();
+    dati.parents = [...new Set((dati.parents || (dati.parent ? [dati.parent] : [])).filter(pid => pid && pid !== id))];
+    dati.parent = dati.parents[0] || '';
     $('#cSave').disabled = true;
     try {
       await stato.db.doc('cats/' + id).set(dati);
@@ -1852,7 +1898,8 @@ async function caricaImmagineCategoria(files) {
 function leggiCampiEditorCategoria(e) {
   if ($('#cNm')) e.name = $('#cNm').value;
   if ($('#cTx')) e.text = $('#cTx').value;
-  if ($('#cPar')) e.parent = $('#cPar').value;
+  e.parents = [...$('#cBody').querySelectorAll('input[name="cParent"]:checked')].map(x => x.value);
+  e.parent = e.parents[0] || ''; // mantiene compatibilità con la vecchia struttura
 }
 $('#fCatG').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
 $('#fCatC').onchange = e => { const f = [...e.target.files]; e.target.value = ''; caricaImmagineCategoria(f); };
