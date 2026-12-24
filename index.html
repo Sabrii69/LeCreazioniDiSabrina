@@ -1674,7 +1674,7 @@ function apriCategoria(id) {
   const padre = stato.categorie.find(c => c.id === genitori[0]);
   const figli = sottocategorie(id);
   const foto = [...new Set([...(Array.isArray(cat.images) ? cat.images : []), cat.img].filter(idImmagineValido))];
-  const puoAggiungere = stato.admin && !padre;   // si aggiungono sottocategorie solo dentro le maxi categorie
+  const puoAggiungere = stato.admin;   // ogni categoria può contenere altre sottocategorie
 
   $('#vBody').innerHTML = `
     <button class="x" id="vx">✕</button>
@@ -1781,26 +1781,23 @@ function menuMaxiCategoria(e) {
     </div>`;
 }
 
-// Selettore per associare in blocco più categorie come figlie della categoria corrente.
-// Le categorie già discendenti non vengono proposte, per evitare gerarchie circolari.
+// Selezione multipla delle categorie figlie da raccogliere sotto questa categoria.
 function menuFigliCategoria(e) {
   if (e.nuova) return '';
-  const discendenti = discendentiCategoria(e.id);
   const figliAttuali = new Set(sottocategorie(e.id).map(c => c.id));
+  const discendenti = discendentiCategoria(e.id);
   const opzioni = stato.categorie.filter(c =>
-    c.id !== e.id && (!discendenti.has(c.id) || figliAttuali.has(c.id))
+    c.id !== e.id && (figliAttuali.has(c.id) || !discendenti.has(c.id))
   );
   return `
-    <div style="margin:18px 0;padding:14px;border:1px solid var(--line,#e5d5cf);border-radius:12px">
-      <label>Inserisci più categorie dentro questa categoria</label>
-      <p class="note">Seleziona tutte le categorie che vuoi rendere sue sottocategorie. Puoi selezionarne più di una; togli la spunta per scollegarne una.</p>
-      <div id="cChildren" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px">
-        ${opzioni.length ? opzioni.map(c => `
-          <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line,#e5d5cf);border-radius:10px;font-weight:normal">
-            <input type="checkbox" name="cChild" value="${esc(c.id)}" ${figliAttuali.has(c.id) ? 'checked' : ''}>
-            ${esc(c.name)}
-          </label>`).join('') : '<p class="note">Non ci sono altre categorie disponibili.</p>'}
-      </div>
+    <label>Categorie da inserire dentro questa categoria</label>
+    <p class="note">Seleziona tutte le categorie che vuoi raccogliere qui. Puoi togliere la spunta per scollegarle. Le categorie selezionate diventano sottocategorie e possono a loro volta contenerne altre.</p>
+    <div id="cChildren" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 16px">
+      ${opzioni.length ? opzioni.map(c => `
+        <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line,#e5d5cf);border-radius:10px;font-weight:normal">
+          <input type="checkbox" name="cChild" value="${esc(c.id)}" ${figliAttuali.has(c.id) ? 'checked' : ''}>
+          ${esc(c.name)}
+        </label>`).join('') : '<p class="note">Non ci sono altre categorie disponibili.</p>'}
     </div>`;
 }
 
@@ -1876,29 +1873,33 @@ function disegnaEditorCategoria() {
     leggiCampi();
     if (!e.name.trim()) { $('#cM').textContent = 'Inserisci un nome.'; return; }
     e.images = [...new Set([...(e.images || []), e.img].filter(idImmagineValido))];
-    const { nuova, id, ...dati } = e;
+    const { nuova, id, children, ...dati } = e;
     dati.name = dati.name.trim();
     dati.parents = [...new Set((dati.parents || (dati.parent ? [dati.parent] : [])).filter(pid => pid && pid !== id))];
     dati.parent = dati.parents[0] || '';
     $('#cSave').disabled = true;
     try {
-      await stato.db.doc('cats/' + id).set(dati);
-
-      // Aggiorna in blocco i collegamenti padre-figlio selezionati nell'editor.
-      if (!nuova) {
-        const figliSelezionati = new Set([...$('#cBody').querySelectorAll('input[name="cChild"]:checked')].map(x => x.value));
-        const discendenti = discendentiCategoria(id);
-        const candidati = stato.categorie.filter(c => c.id !== id && (!discendenti.has(c.id) || sottocategorie(id).some(f => f.id === c.id)));
-        await Promise.all(candidati.map(async figlio => {
-          const genitori = genitoriCategoria(figlio).filter(pid => pid !== id);
-          if (figliSelezionati.has(figlio.id)) genitori.push(id);
-          const parents = [...new Set(genitori)];
-          const parent = parents[0] || '';
-          await stato.db.doc('cats/' + figlio.id).set({ ...figlio, parents, parent });
-        }));
+      const figliSelezionati = new Set(Array.isArray(children) ? children : sottocategorie(id).map(c => c.id));
+      // Salva la categoria principale e aggiorna i collegamenti di tutti i figli
+      // senza duplicare documenti, fotografie o descrizioni.
+      const scritture = [stato.db.doc('cats/' + id).set(dati)];
+      for (const figlio of stato.categorie) {
+        if (figlio.id === id) continue;
+        const genitori = genitoriCategoria(figlio);
+        const eraFiglio = genitori.includes(id);
+        const diventaFiglio = figliSelezionati.has(figlio.id);
+        if (eraFiglio === diventaFiglio) continue;
+        const nuoviGenitori = diventaFiglio
+          ? [...new Set([...genitori, id])]
+          : genitori.filter(pid => pid !== id);
+        const { id: idFiglio, ...datiFiglio } = figlio;
+        datiFiglio.parents = nuoviGenitori;
+        datiFiglio.parent = nuoviGenitori[0] || '';
+        scritture.push(stato.db.doc('cats/' + idFiglio).set(datiFiglio));
       }
+      await Promise.all(scritture);
       $('#dCat').close();
-      avviso('Categoria e sottocategorie salvate');
+      avviso('Categoria salvata');
     } catch (err) {
       $('#cM').textContent = 'Errore: ' + (err.message || err.code);
       $('#cSave').disabled = false;
